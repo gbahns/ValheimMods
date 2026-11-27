@@ -754,10 +754,25 @@ unaffected — you are the server.
 stops you writing (under attack, and optionally while moving), which kinds of things to record,
 marker and label spacing, marker size per kind (plants draw at 60% by default), whether each kind
 shows on the small minimap, the prefab lists behind each kind, the fallback icon for each kind,
-everything under Display including all the hiding, the legend's size and position, and the position,
+everything about the map window and the marker list, all the hiding, and the position,
 rotation and scale of the parchment and pencil in your hands. Your own file keeps your own values
 for the server's settings too, so what you play with alone is never overwritten by a server you
 visited.
+
+### How they are arranged
+
+Every setting about one kind of thing is in that kind's own section: `[Markers - Ore]` holds
+whether to record ore, whether to show it, how big its markers are, how far apart, its prefab
+list and its icon. Everything else is grouped by what it affects -- `[Map Panel]`,
+`[Map Buttons]`, `[Marker List]`, `[Marker Labels]`, `[Thinning]`, `[Crossed Off]`,
+`[Hiding Markers]`, `[Player Markers]`.
+
+In a config manager, the numbers that tune a setting sit behind the Advanced checkbox, and the
+prefab-id lists are not shown at all. Hidden is not off: they work exactly as before and are
+still in the config file, which is where to edit one if you need to.
+
+Settings that moved keep the value you had set. If you have edited the config file by hand, or
+copied one between profiles, the old lines are read once and then tidied away.
 
 ## Notes
 

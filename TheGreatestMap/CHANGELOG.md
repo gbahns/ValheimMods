@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.18.0 — unreleased
+
+- Each kind of thing now has one section holding every setting about it, instead of those
+  settings being spread across Recording, Display, Icons and Catalog.
+- What was left of Display is split into Map Panel, Map Buttons, Marker List, Marker Labels,
+  Thinning, Crossed Off, Hiding Markers and Player Markers.
+- Tuning numbers now sit behind a config manager's Advanced checkbox, and the prefab-id lists are
+  not listed at all. Both still work and are still in the config file.
+- Your settings are carried across every move, so nothing you had set changes.
+- Twelve dead settings left behind by older versions are tidied out of your config file.
+
 ## 4.17.2 — 2026-11-27
 
 - Fixed: a type you had switched off kept arriving from other people's maps and from the

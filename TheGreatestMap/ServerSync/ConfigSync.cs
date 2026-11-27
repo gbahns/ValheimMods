@@ -117,6 +117,19 @@ public sealed class CustomSyncedValue<T> : CustomSyncedValueBase
 internal class ConfigurationManagerAttributes
 {
 	[UsedImplicitly] public bool? ReadOnly = false;
+
+	// DIVERGENCE FROM VENDORED SERVERSYNC -- keep these across a refresh.
+	//
+	// Configuration Manager finds this class by name in a setting's tags and duck-types it, so
+	// fields it does not know are harmless and fields ServerSync does not know are read anyway.
+	// These two are how this mod puts a setting behind the Advanced checkbox or out of the list
+	// altogether, which is the whole of its answer to a config of three hundred entries.
+	//
+	// They live here rather than in a class of our own because a setting may carry only one tag
+	// of this name: ServerSync prepends its own instance to every synced setting's tags (see
+	// AddConfigEntry), and a second instance would be the one shadowed.
+	[UsedImplicitly] public bool? IsAdvanced = false;
+	[UsedImplicitly] public bool? Browsable = true;
 }
 
 [PublicAPI]

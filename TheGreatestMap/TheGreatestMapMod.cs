@@ -30,7 +30,7 @@ namespace TheGreatestMap
     {
         public const string ModGuid    = "DeathMonger.TheGreatestMap";
         public const string ModName    = "The Greatest Map";
-        public const string ModVersion = "4.17.2";
+        public const string ModVersion = "4.18.0";
 
         // Oldest version whose shared-marker wire format this build still speaks. ServerSync
         // refuses peers below this, so bump it only when the format or an RPC changes, not on
@@ -249,11 +249,157 @@ namespace TheGreatestMap
             _harmony.UnpatchSelf();
         }
 
-        /// <summary>Binds a config entry and registers it with ServerSync so the server's value overrides clients.</summary>
-        internal ConfigEntry<T> BindSynced<T>(string section, string key, T defaultValue, string description)
+        /// <summary>
+        /// A setting's place in the list a player actually reads: ordinary, behind Configuration
+        /// Manager's Advanced checkbox, or not shown at all.
+        ///
+        /// <para>Hidden is not off. The setting still works and still lives in the config file,
+        /// which is what makes it the right home for the prefab-id lists -- powerful, rarely
+        /// needed, and impossible to write correctly without reading the source.</para>
+        /// </summary>
+        internal enum Tier { Plain, Advanced, Hidden }
+
+        /// <summary>
+        /// The tag that tells Configuration Manager how to treat a setting, or nothing at all for
+        /// an ordinary one -- an empty attributes object is not free, since it declares defaults
+        /// that then have to agree with the real ones.
+        /// </summary>
+        private static ConfigDescription Describe(string description, Tier tier, AcceptableValueBase range = null)
         {
-            var entry = Config.Bind(section, key, defaultValue, new ConfigDescription(description + " [Synced with Server]"));
+            if (tier == Tier.Plain) return new ConfigDescription(description, range);
+            return new ConfigDescription(description, range, new ConfigurationManagerAttributes
+            {
+                IsAdvanced = tier == Tier.Advanced,
+                Browsable = tier != Tier.Hidden,
+            });
+        }
+
+        /// <summary>
+        /// Writes a tier onto a setting that is already bound.
+        ///
+        /// <para>Every attributes object in the setting's tags is set rather than the first one
+        /// found, because ServerSync prepends one of its own to each synced setting so it has
+        /// somewhere to write ReadOnly: whichever a config manager reads, it says the same
+        /// thing. If there is none -- an ordinary setting bound without a tier -- one is put
+        /// there, the way ServerSync does it, since the Tags array is fixed at construction and
+        /// a setting cannot otherwise be told anything after the fact.</para>
+        /// </summary>
+        private static void Apply(ConfigEntryBase entry, Tier tier)
+        {
+            if (tier == Tier.Plain) return;
+            var tags = entry.Description.Tags ?? System.Array.Empty<object>();
+            bool told = false;
+            foreach (var tag in tags)
+            {
+                if (!(tag is ConfigurationManagerAttributes attrs)) continue;
+                attrs.IsAdvanced = tier == Tier.Advanced;
+                attrs.Browsable = tier != Tier.Hidden;
+                told = true;
+            }
+            if (told) return;
+            var added = new object[tags.Length + 1];
+            added[0] = new ConfigurationManagerAttributes
+            {
+                IsAdvanced = tier == Tier.Advanced,
+                Browsable = tier != Tier.Hidden,
+            };
+            tags.CopyTo(added, 1);
+            HarmonyLib.AccessTools.DeclaredField(typeof(ConfigDescription), "<Tags>k__BackingField")
+                ?.SetValue(entry.Description, added);
+        }
+
+        /// <summary>How many settings this load found in an old section and carried across.</summary>
+        private int _carried;
+
+        /// <summary>
+        /// Says once what the moves did, rather than once per setting.
+        ///
+        /// <para>Nothing at all when there was nothing to move, which is every load after the
+        /// one that reorganizes the file -- a release that moves no settings should be silent
+        /// about it.</para>
+        /// </summary>
+        internal void SaidTheMoves()
+        {
+            if (_carried == 0) return;
+            Log.LogInfo($"[TheGreatestMap] The settings have been reorganized into sections: {_carried} of yours " +
+                        "were found where they used to live and carried across, so nothing you had set has " +
+                        "changed. Turn on debug logging to see them one by one.");
+            _carried = 0;
+        }
+
+        /// <summary>
+        /// Drops settings that no version binds any more.
+        ///
+        /// <para>BepInEx keeps a line it does not recognize and writes it back on every save, so
+        /// a setting deleted in the code lives on in every file that ever held it -- and goes on
+        /// being found, and changed, by somebody who then wonders why nothing happens. A dozen
+        /// such lines had collected: the Boss Altars recording settings deleted in 4.15.0 for
+        /// being wired to nothing, the Sightings ones from when that kind became Fish and Big
+        /// Game in 4.14.0, and a couple of keys renamed long enough ago that carrying the value
+        /// across is no longer worth the risk of failing to parse it.</para>
+        ///
+        /// <para>This is the one operation here that loses something: the value is not read
+        /// first. That is the point -- nothing reads it, and it is the line itself that is the
+        /// problem.</para>
+        /// </summary>
+        internal void Forget(string section, params string[] keys)
+        {
+            try
+            {
+                var orphans = HarmonyLib.AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")
+                    ?.GetValue(Config) as System.Collections.IDictionary;
+                if (orphans == null) return;
+                int gone = 0;
+                foreach (string key in keys)
+                {
+                    var was = new ConfigDefinition(section, key);
+                    if (!orphans.Contains(was)) continue;
+                    orphans.Remove(was);
+                    gone++;
+                }
+                if (gone > 0)
+                    Log.LogInfo($"[TheGreatestMap] Tidied {gone} dead setting(s) out of [{section}] in your config " +
+                                "file. They were left behind by older versions and nothing has read them for a while.");
+            }
+            catch (Exception e)
+            {
+                Log.LogWarning($"[TheGreatestMap] Could not tidy the dead settings out of [{section}]: {e.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Puts named settings of one section behind the Advanced checkbox, or out of the list.
+        ///
+        /// <para>By name, because the alternative is a flag on every one of three hundred bind
+        /// calls and no single place that answers what a player sees first. The cost of going by
+        /// name is that a key can be misspelled or renamed out from under the table, so a name
+        /// that matches nothing is logged: the failure this guards against is silent, since the
+        /// setting simply appears where it was not meant to and nothing goes wrong until
+        /// somebody opens the settings and finds them as crowded as before.</para>
+        /// </summary>
+        internal void SetTier(string section, Tier tier, params string[] keys)
+        {
+            foreach (string key in keys)
+            {
+                var def = new ConfigDefinition(section, key);
+                if (!Config.ContainsKey(def))
+                {
+                    Log.LogWarning($"[TheGreatestMap] Nothing called \"{key}\" in [{section}] to mark {tier}; " +
+                                   "the list of what is advanced and what is hidden has drifted from the settings " +
+                                   "themselves. The setting is bound and works, it is just in the wrong tier.");
+                    continue;
+                }
+                Apply(Config[def], tier);
+            }
+        }
+
+        /// <summary>Binds a config entry and registers it with ServerSync so the server's value overrides clients.</summary>
+        internal ConfigEntry<T> BindSynced<T>(string section, string key, T defaultValue, string description,
+                                              Tier tier = Tier.Plain)
+        {
+            var entry = Config.Bind(section, key, defaultValue, Describe(description + " [Synced with Server]", tier));
             _configSync.AddConfigEntry(entry).SynchronizedConfig = true;
+            Apply(entry, tier);
             return entry;
         }
 
@@ -270,9 +416,10 @@ namespace TheGreatestMap
         }
 
         /// <summary>Binds a client-only config entry.</summary>
-        internal ConfigEntry<T> BindLocal<T>(string section, string key, T defaultValue, string description)
+        internal ConfigEntry<T> BindLocal<T>(string section, string key, T defaultValue, string description,
+                                             Tier tier = Tier.Plain)
         {
-            return Config.Bind(section, key, defaultValue, new ConfigDescription(description));
+            return Config.Bind(section, key, defaultValue, Describe(description, tier));
         }
 
         /// <summary>
@@ -297,11 +444,11 @@ namespace TheGreatestMap
         /// the setting is still theirs to set back.</para>
         /// </summary>
         internal ConfigEntry<T> BindRetuned<T>(string section, string key, T oldDefault, T defaultValue,
-                                               string description, bool synced = false)
+                                               string description, bool synced = false, Tier tier = Tier.Plain)
         {
             var entry = synced
-                ? BindSynced(section, key, defaultValue, description)
-                : BindLocal(section, key, defaultValue, description);
+                ? BindSynced(section, key, defaultValue, description, tier)
+                : BindLocal(section, key, defaultValue, description, tier);
             return Retune(entry, oldDefault, defaultValue);
         }
 
@@ -325,18 +472,30 @@ namespace TheGreatestMap
         }
 
         internal ConfigEntry<T> BindMoved<T>(string oldSection, string section, string key, T defaultValue, string description,
-                                             bool synced = false)
+                                             bool synced = false, Tier tier = Tier.Plain, string oldKey = null)
         {
             var entry = synced
-                ? BindSynced(section, key, defaultValue, description)
-                : BindLocal(section, key, defaultValue, description);
+                ? BindSynced(section, key, defaultValue, description, tier)
+                : BindLocal(section, key, defaultValue, description, tier);
+            return CarryOver(entry, oldSection, section, key, defaultValue, oldKey);
+        }
+
+        /// <summary>
+        /// The carrying-across on its own, so a setting bound some other way -- a slider, say --
+        /// can still change section without resetting everybody who had set it.
+        /// </summary>
+        internal ConfigEntry<T> CarryOver<T>(ConfigEntry<T> entry, string oldSection, string section, string key,
+                                             T defaultValue, string oldKey = null)
+        {
             try
             {
+                // A setting that moved section and changed name at once; the same key unless said.
+                oldKey = oldKey ?? key;
                 // ConfigFile.OrphanedEntries is internal; AccessTools so runtime enforcement
                 // does not throw, and a BepInEx that renames it costs a log line, not a crash.
                 var orphans = HarmonyLib.AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")
                     ?.GetValue(Config) as System.Collections.IDictionary;
-                var was = new ConfigDefinition(oldSection, key);
+                var was = new ConfigDefinition(oldSection, oldKey);
                 string raw = orphans != null && orphans.Contains(was) ? orphans[was] as string : null;
                 // And take the old one out, or BepInEx writes it back beside the new one and the
                 // file ends up with the same setting twice -- the dead copy in the section it
@@ -349,13 +508,19 @@ namespace TheGreatestMap
                     if (!Equals(carried, entry.Value))
                     {
                         entry.Value = carried;
-                        Log.LogInfo($"[TheGreatestMap] Moved \"{key}\" from [{oldSection}] to [{section}], keeping your {carried}.");
+                        _carried++;
+                        // One line each would be a hundred and seventy of them on the one load
+                        // that reorganizes the file, so the count is said once and the detail is
+                        // here for when a particular setting is the question.
+                        string named = oldKey == key ? $"\"{key}\"" : $"\"{oldKey}\" as \"{key}\"";
+                        Log.LogDebug($"[TheGreatestMap] Moved {named} from [{oldSection}] to [{section}], " +
+                                     $"keeping your {carried}.");
                     }
                 }
             }
             catch (Exception e)
             {
-                Log.LogWarning($"[TheGreatestMap] Could not carry \"{key}\" over from [{oldSection}]: {e.Message}");
+                Log.LogWarning($"[TheGreatestMap] Could not carry \"{oldKey ?? key}\" over from [{oldSection}]: {e.Message}");
             }
             return entry;
         }
@@ -394,9 +559,20 @@ namespace TheGreatestMap
         }
 
         /// <summary>Binds a client-only integer entry with an allowed range (shown as a slider by config managers).</summary>
-        internal ConfigEntry<int> BindLocalRange(string section, string key, int defaultValue, int min, int max, string description)
+        internal ConfigEntry<int> BindLocalRange(string section, string key, int defaultValue, int min, int max,
+                                                 string description, Tier tier = Tier.Plain)
         {
-            return Config.Bind(section, key, defaultValue, new ConfigDescription(description, new AcceptableValueRange<int>(min, max)));
+            return Config.Bind(section, key, defaultValue,
+                               Describe(description, tier, new AcceptableValueRange<int>(min, max)));
+        }
+
+        /// <summary>The range form of <see cref="BindMoved"/>, for a slider that has changed section.</summary>
+        internal ConfigEntry<int> BindMovedRange(string oldSection, string section, string key, int defaultValue,
+                                                 int min, int max, string description, Tier tier = Tier.Plain,
+                                                 string oldKey = null)
+        {
+            return CarryOver(BindLocalRange(section, key, defaultValue, min, max, description, tier),
+                             oldSection, section, key, defaultValue, oldKey);
         }
 
         /// <summary>
