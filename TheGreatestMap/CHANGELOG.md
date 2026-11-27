@@ -10,6 +10,8 @@
   not listed at all. Both still work and are still in the config file.
 - Your settings are carried across every move, so nothing you had set changes.
 - Twelve dead settings left behind by older versions are tidied out of your config file.
+- Going back to an older version after this one shows your settings at their defaults: they are
+  still in the file, under the new sections, and come back if you update again.
 
 ## 4.17.2 — 2026-11-27
 
