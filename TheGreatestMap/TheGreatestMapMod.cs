@@ -287,25 +287,61 @@ namespace TheGreatestMap
         private static void Apply(ConfigEntryBase entry, Tier tier)
         {
             if (tier == Tier.Plain) return;
-            var tags = entry.Description.Tags ?? System.Array.Empty<object>();
-            bool told = false;
-            foreach (var tag in tags)
+            foreach (var attrs in Attrs(entry))
             {
-                if (!(tag is ConfigurationManagerAttributes attrs)) continue;
                 attrs.IsAdvanced = tier == Tier.Advanced;
                 attrs.Browsable = tier != Tier.Hidden;
-                told = true;
             }
-            if (told) return;
+        }
+
+        /// <summary>
+        /// Every attributes object in a setting's tags, with one put there if it has none.
+        ///
+        /// <para>All of them rather than the first found, because ServerSync prepends one of its
+        /// own to each synced setting so it has somewhere to write ReadOnly: whichever a config
+        /// manager reads, it says the same thing. The new one goes at the front so that
+        /// ServerSync's, which is read later and wins, still decides ReadOnly.</para>
+        ///
+        /// <para>Putting one there at all needs the backing field, the Tags array being fixed at
+        /// construction -- the same reach ServerSync itself makes in AddConfigEntry. A setting
+        /// cannot otherwise be told anything after it is bound.</para>
+        /// </summary>
+        private static System.Collections.Generic.List<ConfigurationManagerAttributes> Attrs(ConfigEntryBase entry)
+        {
+            var found = new System.Collections.Generic.List<ConfigurationManagerAttributes>();
+            var tags = entry.Description.Tags ?? System.Array.Empty<object>();
+            foreach (var tag in tags)
+                if (tag is ConfigurationManagerAttributes attrs) found.Add(attrs);
+            if (found.Count > 0) return found;
+
+            var mine = new ConfigurationManagerAttributes();
             var added = new object[tags.Length + 1];
-            added[0] = new ConfigurationManagerAttributes
-            {
-                IsAdvanced = tier == Tier.Advanced,
-                Browsable = tier != Tier.Hidden,
-            };
+            added[0] = mine;
             tags.CopyTo(added, 1);
             HarmonyLib.AccessTools.DeclaredField(typeof(ConfigDescription), "<Tags>k__BackingField")
                 ?.SetValue(entry.Description, added);
+            found.Add(mine);
+            return found;
+        }
+
+        /// <summary>Counts down, so that the first setting bound is the first one shown.</summary>
+        private int _order = 100000;
+
+        /// <summary>
+        /// Numbers a setting so a config manager lists it where this file lists it.
+        ///
+        /// <para>A manager sorts a section by name, and the config file writes it in the order it
+        /// was bound. Those are two different orders, and one section holding every setting about
+        /// twenty-four kinds of thing needs the second one: alphabetically, "Berries Recorded"
+        /// and "Berries Shown" are separated by every setting of every kind beginning B through
+        /// S. Stamping the bind order onto all of them keeps one list, in one order, wherever it
+        /// is read -- which also means reordering the binds reorders both at once.</para>
+        /// </summary>
+        private ConfigEntry<T> Sequence<T>(ConfigEntry<T> entry)
+        {
+            int order = _order--;
+            foreach (var attrs in Attrs(entry)) attrs.Order = order;
+            return entry;
         }
 
         /// <summary>How many settings this load found in an old section and carried across.</summary>
@@ -325,6 +361,54 @@ namespace TheGreatestMap
                         "were found where they used to live and carried across, so nothing you had set has " +
                         "changed. Turn on debug logging to see them one by one.");
             _carried = 0;
+        }
+
+        /// <summary>
+        /// Moves every unclaimed line of one family of sections into a single section, renaming
+        /// keys on the way.
+        ///
+        /// <para>BepInEx fills a setting from the orphan table when its definition matches, so
+        /// rewriting the table before anything binds carries a value across without the binds
+        /// themselves knowing a section ever changed. That is the right shape when a whole family
+        /// of sections collapses into one: twenty-four sections times nine settings is two
+        /// hundred and sixteen moves to spell out and one rule to describe.</para>
+        ///
+        /// <para>It only ever helps somebody who ran the layout being folded away. A player
+        /// coming from an older one has nothing in these sections, and the ordinary
+        /// <see cref="BindMoved"/> carry from where they do have it runs as it always did.</para>
+        /// </summary>
+        internal void FoldOrphanSections(string prefix, string section, System.Func<string, string> rekey)
+        {
+            try
+            {
+                var orphans = HarmonyLib.AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")
+                    ?.GetValue(Config) as System.Collections.IDictionary;
+                if (orphans == null) return;
+
+                var moving = new System.Collections.Generic.List<ConfigDefinition>();
+                foreach (ConfigDefinition def in orphans.Keys)
+                    if (def.Section.StartsWith(prefix, System.StringComparison.Ordinal)) moving.Add(def);
+
+                int moved = 0;
+                foreach (var def in moving)
+                {
+                    string raw = orphans[def] as string;
+                    orphans.Remove(def);
+                    var to = new ConfigDefinition(section, rekey(def.Key));
+                    // Anything already waiting under the new name was put there by a newer
+                    // layout, so it is the better answer and this one is the leftover.
+                    if (orphans.Contains(to)) continue;
+                    orphans[to] = raw;
+                    moved++;
+                }
+                if (moved > 0)
+                    Log.LogDebug($"[TheGreatestMap] Folded {moved} setting(s) from [{prefix}...] into [{section}] " +
+                                 "before binding, so they are found where they are now looked for.");
+            }
+            catch (Exception e)
+            {
+                Log.LogWarning($"[TheGreatestMap] Could not fold the [{prefix}...] sections into [{section}]: {e.Message}");
+            }
         }
 
         /// <summary>
@@ -400,7 +484,7 @@ namespace TheGreatestMap
             var entry = Config.Bind(section, key, defaultValue, Describe(description + " [Synced with Server]", tier));
             _configSync.AddConfigEntry(entry).SynchronizedConfig = true;
             Apply(entry, tier);
-            return entry;
+            return Sequence(entry);
         }
 
         /// <summary>
@@ -419,7 +503,7 @@ namespace TheGreatestMap
         internal ConfigEntry<T> BindLocal<T>(string section, string key, T defaultValue, string description,
                                              Tier tier = Tier.Plain)
         {
-            return Config.Bind(section, key, defaultValue, Describe(description, tier));
+            return Sequence(Config.Bind(section, key, defaultValue, Describe(description, tier)));
         }
 
         /// <summary>
@@ -562,8 +646,8 @@ namespace TheGreatestMap
         internal ConfigEntry<int> BindLocalRange(string section, string key, int defaultValue, int min, int max,
                                                  string description, Tier tier = Tier.Plain)
         {
-            return Config.Bind(section, key, defaultValue,
-                               Describe(description, tier, new AcceptableValueRange<int>(min, max)));
+            return Sequence(Config.Bind(section, key, defaultValue,
+                               Describe(description, tier, new AcceptableValueRange<int>(min, max))));
         }
 
         /// <summary>The range form of <see cref="BindMoved"/>, for a slider that has changed section.</summary>

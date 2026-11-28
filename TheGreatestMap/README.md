@@ -761,15 +761,18 @@ visited.
 
 ### How they are arranged
 
-Every setting about one kind of thing is in that kind's own section: `[Markers - Ore]` holds
-whether to record ore, whether to show it, how big its markers are, how far apart, its prefab
-list and its icon. Everything else is grouped by what it affects -- `[Map Panel]`,
-`[Map Buttons]`, `[Marker List]`, `[Marker Labels]`, `[Thinning]`, `[Crossed Off]`,
-`[Hiding Markers]`, `[Player Markers]`.
+`[Markers]` holds every setting about every kind of thing, kind by kind, and each key begins with
+the name of its kind -- `Ore Recorded`, `Ore Shown`, `Ore On Minimap`, `Ore Marker Size`, and so
+on down to `Ore Prefabs` and `Ore Icon`. Searching the file for one kind finds everything about
+it. Everything else is grouped by what it affects: `[Map Panel]`, `[Map Buttons]`,
+`[Marker List]`, `[Marker Labels]`, `[Thinning]`, `[Crossed Off]`, `[Hiding Markers]`,
+`[Player Markers]`.
 
 In a config manager, the numbers that tune a setting sit behind the Advanced checkbox, and the
 prefab-id lists are not shown at all. Hidden is not off: they work exactly as before and are
-still in the config file, which is where to edit one if you need to.
+still in the config file, which is where to edit one if you need to. With the Advanced box
+unticked, `[Markers]` shows three settings per kind -- whether it is recorded, whether it is
+shown, and whether it is on the minimap.
 
 Settings that moved keep the value you had set. If you have edited the config file by hand, or
 copied one between profiles, the old lines are read once and then tidied away.

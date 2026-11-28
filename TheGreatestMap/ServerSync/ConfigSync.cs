@@ -130,6 +130,12 @@ internal class ConfigurationManagerAttributes
 	// AddConfigEntry), and a second instance would be the one shadowed.
 	[UsedImplicitly] public bool? IsAdvanced = false;
 	[UsedImplicitly] public bool? Browsable = true;
+
+	// Highest first, then by name. Null leaves the manager's own 0, and a config manager copies
+	// a null over nothing, so an unstamped setting is simply sorted by name as before. This is
+	// what lets one section hold every setting about every kind and still read kind by kind:
+	// without it the list sorts alphabetically and a kind's nine settings land in nine places.
+	[UsedImplicitly] public int? Order = null;
 }
 
 [PublicAPI]

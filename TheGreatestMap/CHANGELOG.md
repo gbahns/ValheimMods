@@ -2,8 +2,11 @@
 
 ## 4.18.0 — unreleased
 
-- Each kind of thing now has one section holding every setting about it, instead of those
-  settings being spread across Recording, Display, Icons and Catalog.
+- One Markers section now holds every setting about every kind of thing, in order, instead of
+  those settings being spread across Recording, Display, Icons and Catalog.
+- Every setting there begins with the name of its kind, so searching for one kind finds all nine
+  of its settings. "Record Berries" is now "Berries Recorded" and "Show Berries" is "Berries
+  Shown".
 - What was left of Display is split into Map Panel, Map Buttons, Marker List, Marker Labels,
   Thinning, Crossed Off, Hiding Markers and Player Markers.
 - Tuning numbers now sit behind a config manager's Advanced checkbox, and the prefab-id lists are
