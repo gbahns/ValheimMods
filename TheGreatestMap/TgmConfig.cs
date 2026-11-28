@@ -788,11 +788,16 @@ namespace TheGreatestMap
         private const string WasDynamic = "Dynamic Markers";
 
         /// <summary>
-        /// Settings for what is colored into the map picture rather than pinned on top of it.
-        /// Kept apart from Display for the same reason Dynamic Markers is: nothing here is a
-        /// marker, nothing is recorded, and the questions it answers are not the same ones.
+        /// What players have made, colored into the map picture rather than pinned on top of it:
+        /// their buildings, roads, paths, fields and earthworks.
+        ///
+        /// <para>It was called Map Painting, which named the technique rather than the subject.
+        /// Painting is how it is drawn; every one of the seventeen settings in here is about
+        /// what players have built, including the two that already said so -- Server Shares
+        /// Player Developments and Show Player Developments -- and including Sharp Minimap,
+        /// which is about drawing this on the minimap and not about the minimap.</para>
         /// </summary>
-        private const string Painting = "Map Painting";
+        private const string Painting = "Player Developments";
 
         /// <summary>
         /// Every color, in one place.
@@ -1905,6 +1910,11 @@ namespace TheGreatestMap
             // where settings live now rather than where they lived; nothing here is about them.
             foreach (var group in Categories.AllGroups)
                 if (was.Section == "Markers - " + GroupName(group)) return was;
+
+            // Named for the technique until 4.18.0; nothing in it changed but the heading, so
+            // every key moves across as it stands. This one matters to everybody, not just to the
+            // profiles the unreleased layouts were tested in.
+            if (was.Section == "Map Painting") return new ConfigDefinition(Painting, was.Key);
 
             bool perKind = was.Section.StartsWith("Markers - ", System.StringComparison.Ordinal);
             if (!perKind && was.Section != "Markers") return was;
