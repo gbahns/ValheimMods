@@ -375,7 +375,7 @@ namespace TheGreatestMap
         /// coming from an older one has nothing in these sections, and the ordinary
         /// <see cref="BindMoved"/> carry from where they do have it runs as it always did.</para>
         /// </summary>
-        internal void FoldOrphanSections(string prefix, string section, System.Func<string, string> rekey)
+        internal void FoldOrphanSections(System.Func<ConfigDefinition, ConfigDefinition> move)
         {
             try
             {
@@ -383,16 +383,16 @@ namespace TheGreatestMap
                     ?.GetValue(Config) as System.Collections.IDictionary;
                 if (orphans == null) return;
 
-                var moving = new System.Collections.Generic.List<ConfigDefinition>();
-                foreach (ConfigDefinition def in orphans.Keys)
-                    if (def.Section.StartsWith(prefix, System.StringComparison.Ordinal)) moving.Add(def);
+                var was = new System.Collections.Generic.List<ConfigDefinition>();
+                foreach (ConfigDefinition def in orphans.Keys) was.Add(def);
 
                 int moved = 0;
-                foreach (var def in moving)
+                foreach (var def in was)
                 {
+                    var to = move(def);
+                    if (to == null || to.Equals(def)) continue;
                     string raw = orphans[def] as string;
                     orphans.Remove(def);
-                    var to = new ConfigDefinition(section, rekey(def.Key));
                     // Anything already waiting under the new name was put there by a newer
                     // layout, so it is the better answer and this one is the leftover.
                     if (orphans.Contains(to)) continue;
@@ -400,12 +400,12 @@ namespace TheGreatestMap
                     moved++;
                 }
                 if (moved > 0)
-                    Log.LogDebug($"[TheGreatestMap] Folded {moved} setting(s) from [{prefix}...] into [{section}] " +
-                                 "before binding, so they are found where they are now looked for.");
+                    Log.LogDebug($"[TheGreatestMap] Moved {moved} unclaimed setting(s) to where they are now looked " +
+                                 "for, before binding.");
             }
             catch (Exception e)
             {
-                Log.LogWarning($"[TheGreatestMap] Could not fold the [{prefix}...] sections into [{section}]: {e.Message}");
+                Log.LogWarning($"[TheGreatestMap] Could not move the unclaimed settings to their new sections: {e.Message}");
             }
         }
 

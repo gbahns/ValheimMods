@@ -761,18 +761,30 @@ visited.
 
 ### How they are arranged
 
-`[Markers]` holds every setting about every kind of thing, kind by kind, and each key begins with
-the name of its kind -- `Ore Recorded`, `Ore Shown`, `Ore On Minimap`, `Ore Marker Size`, and so
-on down to `Ore Prefabs` and `Ore Icon`. Searching the file for one kind finds everything about
-it. Everything else is grouped by what it affects: `[Map Panel]`, `[Map Buttons]`,
+Every setting about a kind of thing is in the section named after the heading that kind stands
+under in the marker list, so the words in the config file are the words on the screen:
+
+| Section | Kinds |
+|---|---|
+| `[Resources]` | Berries, Herbs, Mushrooms, Ore, Plants, Seeds |
+| `[Points of Interest]` | Dungeons, Enemy Bases, Nests, Runestones, Spawners, Structures |
+| `[Places]` | Boss Altars, Hildir Quests, Traders |
+| `[Placed Markers]` | Big Game, Fish |
+| `[Dynamic Markers]` | Campfires, Carts, Players, Portals, Ships, Workbenches |
+
+Kinds are alphabetical, and every key begins with the name of its kind -- `Ore Recorded`,
+`Ore Shown`, `Ore On Minimap`, `Ore Marker Size`, and so on down to `Ore Prefabs` and `Ore Icon`.
+Searching the file for one kind finds everything about it. Not every kind has every setting:
+nothing records what the game marks for you or what you place by hand, so those have no recording
+settings to show. Everything else is grouped by what it affects: `[Map Panel]`, `[Map Buttons]`,
 `[Marker List]`, `[Marker Labels]`, `[Thinning]`, `[Crossed Off]`, `[Hiding Markers]`,
 `[Player Markers]`.
 
 In a config manager, the numbers that tune a setting sit behind the Advanced checkbox, and the
 prefab-id lists are not shown at all. Hidden is not off: they work exactly as before and are
 still in the config file, which is where to edit one if you need to. With the Advanced box
-unticked, `[Markers]` shows three settings per kind -- whether it is recorded, whether it is
-shown, and whether it is on the minimap.
+unticked, a kind shows at most three settings -- whether it is recorded, whether it is shown, and
+whether it is on the minimap.
 
 Settings that moved keep the value you had set. If you have edited the config file by hand, or
 copied one between profiles, the old lines are read once and then tidied away.

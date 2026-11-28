@@ -2,11 +2,14 @@
 
 ## 4.18.0 — unreleased
 
-- One Markers section now holds every setting about every kind of thing, in order, instead of
-  those settings being spread across Recording, Display, Icons and Catalog.
-- Every setting there begins with the name of its kind, so searching for one kind finds all nine
-  of its settings. "Record Berries" is now "Berries Recorded" and "Show Berries" is "Berries
-  Shown".
+- Every setting about a kind of thing is now in the section named after the heading that kind
+  stands under in the marker list -- Resources, Points of Interest, Places, Placed Markers,
+  Dynamic Markers -- instead of being spread across Recording, Display, Icons and Catalog.
+- Kinds are alphabetical, and every setting begins with the name of its kind, so searching for
+  one kind finds everything about it. "Record Berries" is now "Berries Recorded", "Show Berries"
+  is "Berries Shown", and the five settings that named a kind without starting with it were
+  renamed to match: Portals Marker Style, Portals Pulse Seconds, Portals Stone Icon, Boss Altars
+  Custom Markers, Hildir Quests Custom Markers.
 - What was left of Display is split into Map Panel, Map Buttons, Marker List, Marker Labels,
   Thinning, Crossed Off, Hiding Markers and Player Markers.
 - Tuning numbers now sit behind a config manager's Advanced checkbox, and the prefab-id lists are

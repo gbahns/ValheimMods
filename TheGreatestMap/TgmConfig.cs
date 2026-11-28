@@ -816,21 +816,31 @@ namespace TheGreatestMap
         /// interleaving alphabetically with the sections about the map itself.</para>
         /// </summary>
         /// <summary>
-        /// Everything about every kind of thing, in one section.
+        /// Which section holds every setting about one kind of thing: the heading that kind
+        /// already stands under in the marker list.
         ///
         /// <para>4.18.0 gave each kind a section of its own, which was right about the problem --
         /// a kind's settings had been spread across four sections -- and wrong about the answer.
-        /// Twenty-four sections of nine settings is a list of sections nobody can read either,
-        /// and it put a wall between the player and settings they were not looking for, in a
-        /// file whose complaint was that there is too much in it. One section can be scrolled
-        /// past. Twenty-four have to be opened one at a time to find out they are not the one.</para>
+        /// Twenty-four sections of nine settings is a list of sections nobody can read either.
+        /// One section of a hundred and sixty-three was the other end of the same mistake: it put
+        /// the six kinds you harvest, the three the game marks itself and the two you can only
+        /// place by hand into one list where they all look like each other, and they do not have
+        /// the same settings. Fish has four and Ore has nine, for a reason nothing in that list
+        /// could show.</para>
         ///
-        /// <para>Every key here begins with the name of the kind, so a kind's nine settings sort
-        /// together and searching the file for "Berries" finds all of them. The order within the
-        /// section is the order they are bound in, here, and a config manager is told the same
-        /// order through <c>Order</c>.</para>
+        /// <para>Five groups, and they are not invented here: <see cref="Categories.GroupOf"/>
+        /// already sorts every kind into the headings the marker list draws, so the words in the
+        /// config file are the words on the screen. Each group's kinds mostly have the same
+        /// settings as each other, which is what makes a short list readable -- and
+        /// "Placed Markers" holding exactly Fish and Big Game says why those two have no
+        /// recording settings better than any description could.</para>
+        ///
+        /// <para>Every key begins with the name of its kind, so a kind's settings sort together
+        /// inside the group and searching the file for "Berries" finds all of them. Kinds come
+        /// alphabetically; the settings within a kind come in the order they are bound here, and
+        /// a config manager is told the same order through <c>Order</c>.</para>
         /// </summary>
-        private const string Markers = "Markers";
+        private static string GroupSection(Category cat) => Categories.GroupLabel(Categories.GroupOf(cat));
 
         // What was left of Display once the per-kind settings went to their kinds: fifty-seven
         // settings about the map itself, in one pile. These are the piles it was really made of.
@@ -1190,7 +1200,7 @@ namespace TheGreatestMap
                 "Color of portal markers, which are worth picking out of the crowd because they are how you travel. " +
                 "The default pair is two shades of orange; #A05BDD with #B07CFF as the pulse is a good violet " +
                 "alternative.");
-            PortalLook = mod.BindMoved("Display", Markers, "Portal Marker Style", TheGreatestMap.PortalLook.ColoredPins,
+            PortalLook = mod.BindMoved("Display", GroupSection(Category.Portal), "Portals Marker Style", TheGreatestMap.PortalLook.ColoredPins,
                 "How the portal markers drawn from the server's list are drawn. ColoredPins is the plain portal pin " +
                 "in the portal color, which is loud and says nothing about which portal it is, and is the " +
                 "default. Icons is the game's " +
@@ -1199,7 +1209,8 @@ namespace TheGreatestMap
                 "last two put the render and the color together: OutlinedIcons traces the color around the render's " +
                 "own outline, which thickens it and colors it at once, and BoldOutlinedIcons traces it thicker. " +
                 "Whichever you pick, a portal nobody can build has no render and falls back to the Portals and " +
-                "Stone Portals icon settings.");
+                "Stone Portals icon settings.",
+                oldKey: "Portal Marker Style");
             StonePortalColor = mod.BindMoved("Display", Palette, "Stone Portal Marker Color", Colors.FromHex("#00B4FF"),
                 "Color of the markers for portals that take ore and metal through, so the one that carries the copper " +
                 "home is not the same color as the six that do not. Far from the portal color on purpose -- these are " +
@@ -1209,9 +1220,10 @@ namespace TheGreatestMap
                 "Portal markers fade back and forth between their color and this one, so they catch the eye on a busy " +
                 "map. Two shades of the same color read as a gentle pulse; two different colors are far louder. Pull " +
                 "the alpha slider to zero for a steady color instead.");
-            PortalPulseSeconds = mod.BindMoved("Display", Markers, "Portal Pulse Seconds", 2f,
+            PortalPulseSeconds = mod.BindMoved("Display", GroupSection(Category.Portal), "Portals Pulse Seconds", 2f,
                 "How long one fade from the portal color to the pulse color and back takes. Lower is faster; " +
-                "0 stops the fade.");
+                "0 stops the fade.",
+                oldKey: "Portal Pulse Seconds");
             RevealNewMarkers = mod.BindLocal("Display", "Reveal New Markers Seconds", 30f,
                 "How long a marker you have just recorded is drawn on both maps even though its kind or its icon is " +
                 "hidden, so writing something down always shows you what you wrote. 0 turns it off. It does not " +
@@ -1346,20 +1358,20 @@ namespace TheGreatestMap
                 "wishbone exactly which thing it has found, and this asks it the same question. Kinds you have switched " +
                 "off stay off, and a thing already marked is still only marked once.");
 
-            // 4.18.0 put each kind in a section of its own and was never released, so only the
-            // profiles it was tested in have those sections. Folded away before anything binds so
-            // that those profiles do not read as a reset; nobody else has a line to fold, and this
-            // can go once they have each loaded once.
-            mod.FoldOrphanSections("Markers - ", Markers, KindKeyNow);
+            // Neither layout between 4.17.2 and this one was released, so only the profiles they
+            // were tested in have those sections. Moved before anything binds so that those
+            // profiles do not read as a reset; nobody else has a line to move, and this can go
+            // once they have each loaded once.
+            mod.FoldOrphanSections(WhereItLivesNow);
 
-            foreach (var cat in Categories.All)
+            foreach (var cat in InGroupOrder())
             {
                 string label = Categories.Label(cat);
                 // A kind only ever placed by hand, or drawn live from the server, is never
                 // recorded, so none of the recording settings would mean anything for it.
                 if (!Categories.IsPlacedOnly(cat) && !Categories.IsLive(cat) && !Categories.MarkedByGame(cat))
                 {
-                CategoryEnabled[cat] = mod.BindMoved("Recording", Markers, label + " Recorded", Categories.DefaultEnabled(cat),
+                CategoryEnabled[cat] = mod.BindMoved("Recording", GroupSection(cat), label + " Recorded", Categories.DefaultEnabled(cat),
                     "Record " + label.ToLowerInvariant() + " you have found." +
                     (cat == Category.Structure ? " Off by default: useful if you like to track which ruins and abandoned houses you have already searched (click a marker on the map to cross it off)." : ""),
                     oldKey: "Record " + label);
@@ -1372,10 +1384,10 @@ namespace TheGreatestMap
                     // theirs in Display, so both are looked for -- the nearer home first, and
                     // CarryOver only takes a value when the setting is still at its default, so
                     // asking twice cannot overwrite the answer the first one found.
-                    ? mod.CarryOver(mod.BindMoved(Dynamic, Markers, label + " Shown", true, LiveShowNote(label),
+                    ? mod.CarryOver(mod.BindMoved(Dynamic, GroupSection(cat), label + " Shown", true, LiveShowNote(label),
                                                   oldKey: "Show " + label),
-                                    "Display", Markers, label + " Shown", true, oldKey: "Show " + label)
-                    : mod.BindMoved("Display", Markers, label + " Shown", true,
+                                    "Display", GroupSection(cat), label + " Shown", true, oldKey: "Show " + label)
+                    : mod.BindMoved("Display", GroupSection(cat), label + " Shown", true,
                       "Draw recorded " + label.ToLowerInvariant() + " markers on your map. Off hides them on both the large map and the " +
                     "minimap; they stay on your map and keep syncing. To hide single icons instead (say only dandelions) use Hidden Icons.",
                       oldKey: "Show " + label);
@@ -1396,9 +1408,9 @@ namespace TheGreatestMap
                 // OwnMarks, which reads nothing of ours, so both were a control wired to nothing.
                 if (!Categories.IsLive(cat) && !Categories.MarkedByGame(cat))
                 {
-                ShowOnMinimap[cat] = mod.BindMoved("Recording", Markers, label + " On Minimap", true,
+                ShowOnMinimap[cat] = mod.BindMoved("Recording", GroupSection(cat), label + " On Minimap", true,
                     "Show recorded " + label.ToLowerInvariant() + " markers on the small minimap (when they are shown at all).");
-                MarkerSize[cat] = mod.BindMovedRange("Recording", Markers, label + " Marker Size", Categories.DefaultSize(cat), 20, 100,
+                MarkerSize[cat] = mod.BindMovedRange("Recording", GroupSection(cat), label + " Marker Size", Categories.DefaultSize(cat), 20, 100,
                     "Size of recorded " + label.ToLowerInvariant() + " markers on the map, as a percentage of the normal marker size.",
                     TheGreatestMapMod.Tier.Advanced);
                 ShowOnMinimap[cat].SettingChanged += (_, __) => ClientPins.Restyle();
@@ -1406,10 +1418,10 @@ namespace TheGreatestMap
                 }
                 else if (Categories.IsLive(cat))
                 {
-                LiveOnMinimap[cat] = mod.BindMoved(Dynamic, Markers, label + " On Minimap", true,
+                LiveOnMinimap[cat] = mod.BindMoved(Dynamic, GroupSection(cat), label + " On Minimap", true,
                     "Show the " + label.ToLowerInvariant() + " on the small minimap, when they are shown at all. " +
                     "Off leaves them on the large map alone.");
-                LiveSize[cat] = mod.BindMovedRange(Dynamic, Markers, label + " Marker Size", 100, 50, 400,
+                LiveSize[cat] = mod.BindMovedRange(Dynamic, GroupSection(cat), label + " Marker Size", 100, 50, 400,
                     "Size of the " + label.ToLowerInvariant() + " drawn on the map, as a percentage of the normal " +
                     "marker size. It goes to 400 where a recorded kind stops at 100, because these are the few " +
                     "moving things on a map of still ones and there are a handful of them against thousands of " +
@@ -1428,11 +1440,11 @@ namespace TheGreatestMap
                 // exceptions, which is this matrix again with the explanations stripped off.
                 if (!Categories.IsPlacedOnly(cat) && !Categories.IsLive(cat) && !Categories.MarkedByGame(cat))
                 {
-                MarkerSpacing[cat] = mod.BindMoved("Recording", Markers, label + " Marker Spacing", Categories.DefaultSpacing(cat),
+                MarkerSpacing[cat] = mod.BindMoved("Recording", GroupSection(cat), label + " Marker Spacing", Categories.DefaultSpacing(cat),
                     "Do not record " + label.ToLowerInvariant() + " if a marker with the same icon already exists within this many " +
                     "meters. Small values give one icon per plant so a clump shows how many there are. The find stays pending and " +
                     "is written once that marker is gone.", tier: TheGreatestMapMod.Tier.Advanced);
-                LabelSpacing[cat] = mod.BindMoved("Recording", Markers, label + " Label Spacing", Categories.DefaultLabelSpacing(cat),
+                LabelSpacing[cat] = mod.BindMoved("Recording", GroupSection(cat), label + " Label Spacing", Categories.DefaultLabelSpacing(cat),
                     "Text labels on recorded " + label.ToLowerInvariant() + " markers: -1 = never (the icon says it all), " +
                     "0 = always, or a distance in meters so a clump gets one label (a new marker is icon-only when a marker " +
                     "with the same icon and name that already has a label lies within that distance). Whether a marker " +
@@ -1447,21 +1459,21 @@ namespace TheGreatestMap
                 // config holds the 0 it wrote for them. This can.
                 if (cat == Category.DrakeNest)
                     LabelSpacing[cat] = mod.Retune(LabelSpacing[cat], 0f, -1f);
-                LookDistance[cat] = mod.BindMoved("Recording", Markers, label + " Look Distance", Categories.DefaultLookDistance(cat),
+                LookDistance[cat] = mod.BindMoved("Recording", GroupSection(cat), label + " Look Distance", Categories.DefaultLookDistance(cat),
                     "How far away " + label.ToLowerInvariant() + " can be and still count as seen when you look straight at them " +
                     "with clear line of sight. Interacting, or having them under the crosshair within reach, always counts.",
                     tier: TheGreatestMapMod.Tier.Advanced);
                 }
                 if (Categories.UsesPrefabList(cat))
                 {
-                    CategoryPrefabs[cat] = mod.BindMoved("Catalog", Markers, label + " Prefabs", Categories.DefaultPrefabs(cat),
+                    CategoryPrefabs[cat] = mod.BindMoved("Catalog", GroupSection(cat), label + " Prefabs", Categories.DefaultPrefabs(cat),
                         "Comma-separated prefab names that count as " + label.ToLowerInvariant() +
                         ". Prefab=Display Name overrides the marker text; add |Icon (an item prefab name, or pin:<VanillaPinType>) " +
                         "to override the icon. Without |Icon, plants use the icon of the item they give and deposits the icon " +
                         "of what they drop. " + Categories.CatalogNote(cat),
                         tier: TheGreatestMapMod.Tier.Hidden, oldKey: label);
                 }
-                CategoryIcon[cat] = mod.BindMoved("Icons", Markers, label + " Icon", Categories.DefaultIcon(cat),
+                CategoryIcon[cat] = mod.BindMoved("Icons", GroupSection(cat), label + " Icon", Categories.DefaultIcon(cat),
                     "Fallback icon for " + label.ToLowerInvariant() + " markers when the thing's own item icon cannot be worked out: " +
                     "an item prefab name (its inventory icon is used), piece:<prefab> (a building piece's build-menu picture) " +
                     "or pin:<VanillaPinType> such as pin:Icon0, pin:Memorial, pin:Boss.",
@@ -1471,7 +1483,7 @@ namespace TheGreatestMap
             // stone portal is a portal -- it belongs to the Portal row, the Portal color and the
             // Portal switch, and only the picture differs -- so making it a category to give it
             // a picture would have split one idea in two everywhere else to settle one line.
-            StonePortalIcon = mod.BindMoved("Icons", Markers, "Stone Portal Icon", Portals.StoneIconDefault,
+            StonePortalIcon = mod.BindMoved("Icons", GroupSection(Category.Portal), "Portals Stone Icon", Portals.StoneIconDefault,
                 "The picture for an ore-carrying portal that nobody can build, and so has no build-menu render " +
                 "of its own -- a modded one. Anything you can build wears its own render, and on ColoredPins every " +
                 "portal wears the plain pin, so this is only ever reached by that one case. Takes the same forms as " +
@@ -1642,13 +1654,14 @@ namespace TheGreatestMap
                 "them, which is a lot to lose for a change made about berry bushes.");
             ShowBossLabels.SettingChanged += (_, __) => ClientPins.RedrawLabels();
 
-            CustomBossMarkers = mod.BindMoved("Display", Markers, "Show Custom Boss Markers", false,
+            CustomBossMarkers = mod.BindMoved("Display", GroupSection(Category.BossAltar), "Boss Altars Custom Markers", false,
                 "Draw this mod's own marker for a boss altar instead of the game's pin: the boss's own trophy, named " +
                 "for him, where the game draws one picture for all of them. The game marks every altar on every map, " +
                 "so a marker of this mod's beside one is the same stones twice -- on, ours is drawn and the game's " +
                 "pins are hidden; off, the game's stand as they always did. One marker per altar either way, whether " +
                 "or not this mod has ever recorded that one: these are drawn from what the game has marked rather " +
-                "than from what has been written down.");
+                "than from what has been written down.",
+                oldKey: "Show Custom Boss Markers");
             CustomBossMarkers.SettingChanged += (_, __) =>
             {
                 OwnMarks.Forget();
@@ -1660,11 +1673,12 @@ namespace TheGreatestMap
                 ClientPins.Restyle();
             };
 
-            CustomHildirMarkers = mod.BindMoved("Display", Markers, "Show Custom Hildir Markers", false,
+            CustomHildirMarkers = mod.BindMoved("Display", GroupSection(Category.HildirQuest), "Hildir Quests Custom Markers", false,
                 "Draw this mod's own markers for the three places Hildir sends you instead of the game's. Nothing is " +
                 "recorded for her errands -- the game marks all three itself once she has asked -- so this is a swap " +
                 "and not an addition: on, ours are drawn and the game's are hidden; off, the game's stand as they " +
-                "always did. Ours are drawn from the game's own marks, so they appear and go with her quests.");
+                "always did. Ours are drawn from the game's own marks, so they appear and go with her quests.",
+                oldKey: "Show Custom Hildir Markers");
             CustomHildirMarkers.SettingChanged += (_, __) =>
             {
                 OwnMarks.Forget();
@@ -1893,27 +1907,75 @@ namespace TheGreatestMap
         }
 
         /// <summary>
-        /// The lines older versions left in everybody's config file. See
-        /// <see cref="TheGreatestMapMod.Forget"/> for why they are still there at all.
-        /// </summary>
-        /// <summary>
-        /// What a per-kind key is called now, for a line written under 4.18.0's layout.
+        /// Every kind, in the order its settings are written: by the group it stands under in the
+        /// marker list, and alphabetically inside the group.
         ///
-        /// <para>Only two of the nine changed, and both because they led with a verb where the
-        /// other seven led with the kind. Matching the whole key rather than the prefix matters:
-        /// "Show Custom Boss Markers" also begins "Show " and is not a kind's switch.</para>
+        /// <para><see cref="Categories.All"/> is in catalog order -- the order you meet things,
+        /// which is what the marker list reads it for -- and that is the wrong order for a list
+        /// somebody is searching rather than reading. Alphabetical is the order you look
+        /// something up in.</para>
         /// </summary>
-        private static string KindKeyNow(string key)
+        private static System.Collections.Generic.IEnumerable<Category> InGroupOrder()
         {
+            foreach (var group in Categories.AllGroups)
+            {
+                var kinds = new System.Collections.Generic.List<Category>();
+                foreach (var cat in Categories.All)
+                    if (Categories.GroupOf(cat) == group) kinds.Add(cat);
+                kinds.Sort((a, b) => string.Compare(Categories.Label(a), Categories.Label(b),
+                                                    System.StringComparison.OrdinalIgnoreCase));
+                foreach (var cat in kinds) yield return cat;
+            }
+        }
+
+        /// <summary>Where a setting about one kind lives now.</summary>
+        private static ConfigDefinition Moved(Category cat, string key) =>
+            new ConfigDefinition(GroupSection(cat), key);
+
+        /// <summary>
+        /// Where a line written by one of the two layouts between 4.17.2 and this one belongs.
+        ///
+        /// <para>Neither shipped. 4.18.0 wrote a section per kind, "Markers - Ore"; the build
+        /// after it wrote one "Markers" holding all of them. Both are read here so that the
+        /// profiles they were tested in keep their values, and nothing else in any config file
+        /// matches either shape. It can go once those profiles have loaded.</para>
+        ///
+        /// <para>The five that are named first are about one kind without beginning with its
+        /// name, which is why they were renamed; matching them before the kinds matters, because
+        /// "Show Custom Boss Markers" would otherwise be read as the switch for a kind called
+        /// "Custom Boss Markers".</para>
+        /// </summary>
+        private static ConfigDefinition WhereItLivesNow(ConfigDefinition was)
+        {
+            bool perKind = was.Section.StartsWith("Markers - ", System.StringComparison.Ordinal);
+            if (!perKind && was.Section != "Markers") return was;
+
+            switch (was.Key)
+            {
+                case "Portal Marker Style":        return Moved(Category.Portal, "Portals Marker Style");
+                case "Portal Pulse Seconds":       return Moved(Category.Portal, "Portals Pulse Seconds");
+                case "Stone Portal Icon":          return Moved(Category.Portal, "Portals Stone Icon");
+                case "Show Custom Boss Markers":   return Moved(Category.BossAltar, "Boss Altars Custom Markers");
+                case "Show Custom Hildir Markers": return Moved(Category.HildirQuest, "Hildir Quests Custom Markers");
+            }
+
             foreach (var cat in Categories.All)
             {
                 string label = Categories.Label(cat);
-                if (key == "Record " + label) return label + " Recorded";
-                if (key == "Show " + label) return label + " Shown";
+                // A section per kind says which kind it is; one flat section leaves the key to
+                // say it, and every key there begins with the name of its kind.
+                if (perKind && was.Section != "Markers - " + label) continue;
+                if (was.Key == "Record " + label) return Moved(cat, label + " Recorded");
+                if (was.Key == "Show " + label) return Moved(cat, label + " Shown");
+                if (was.Key.StartsWith(label + " ", System.StringComparison.Ordinal)) return Moved(cat, was.Key);
             }
-            return key;
+            return was;
         }
 
+        /// <summary>
+        /// The lines older versions left in everybody's config file. See
+        /// <see cref="TheGreatestMapMod.Forget"/> for why they are still there at all.
+        /// </summary>
         private static void Sweep(TheGreatestMapMod mod)
         {
             // Deleted in 4.15.0 for being controls wired to nothing: the game marks these two
@@ -1966,7 +2028,8 @@ namespace TheGreatestMap
             mod.SetTier(PlayerMarks, TheGreatestMapMod.Tier.Advanced,
                 "Highlight Players Size", "Player Arrow Size", "Player Marker Size");
             mod.SetTier("Display", TheGreatestMapMod.Tier.Advanced, "Reveal New Markers Seconds");
-            mod.SetTier(Markers, TheGreatestMapMod.Tier.Advanced, "Portal Pulse Seconds");
+            mod.SetTier(GroupSection(Category.Portal), TheGreatestMapMod.Tier.Advanced,
+                        "Portals Pulse Seconds");
             mod.SetTier(Dynamic, TheGreatestMapMod.Tier.Advanced,
                 "Transport Sweep Seconds", "Transport Movement Seconds");
             mod.SetTier("Server", TheGreatestMapMod.Tier.Advanced, "Stop Waiting For A Player After");
