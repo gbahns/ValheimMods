@@ -737,7 +737,6 @@ namespace TheGreatestMap
         internal static ConfigEntry<bool> ApplyLabelRulesOnSync;
         internal static ConfigEntry<bool> FoldDuplicates;
         internal static ConfigEntry<bool> RepairDungeonIcons;
-        internal static ConfigEntry<float> ServerAutosaveMinutes;
         internal static ConfigEntry<float> TransportSweepSeconds;
         internal static ConfigEntry<float> TransportLiveSeconds;
         internal static ConfigEntry<bool> PaintEnabled;
@@ -1696,12 +1695,6 @@ namespace TheGreatestMap
                 "exploring, 5000 changes is roughly two months of ordinary play or a fortnight of hard exploring.",
                 synced: true);
 
-            ServerAutosaveMinutes = mod.BindSynced("Server", "Server Autosave Minutes", 0f,
-                "Server only, and marked as the server's so it is plain your copy does nothing. Extra world save every " +
-                "this many minutes on top of vanilla's own autosave (0 = vanilla only). " +
-                "Worth setting on hosts whose panel stop kills the server without saving. A file named save-now in " +
-                "BepInEx/config/TheGreatestMap/ also makes the server save at once (used by deploy scripts).");
-
             // ── what players have made, colored into the map ───────────────────────
             //
             // The switches here are the server's because they decide whether the server sweeps
@@ -2054,6 +2047,11 @@ namespace TheGreatestMap
             // the same thing with timestamps and survives a crash, which is where anybody
             // diagnosing this actually looks.
             mod.Forget("General", "Echo Log To Console");
+            // An extra world save on a timer, for a host this project no longer rents. Vanilla
+            // autosaves by itself and a host that wants more has its own setting; saving the
+            // world was never this mod's job. The save-now trigger beside it stays, because a
+            // deploy uses it to see the world reach disk before the process is killed.
+            mod.Forget("Server", "Server Autosave Minutes");
         }
 
         /// <summary>

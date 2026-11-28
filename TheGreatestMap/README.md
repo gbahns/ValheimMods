@@ -794,11 +794,10 @@ copied one between profiles, the old lines are read once and then tidied away.
 - Boss, Hildir and memorial pins still share through the cartography table exactly as in vanilla.
 - Server admins: some hosts' panel "stop" kills the server without a world save. On the server, a file
   named `save-now` in `BepInEx/config/TheGreatestMap/` makes the game save the world and all player
-  profiles at once (create it over the host's file API before stopping), and "Server Autosave Minutes"
-  in the server's config adds an extra periodic save. The `[Server]` section holds that autosave
-  interval and how far behind a player may fall before the server stops holding erased markers open
-  for them; the ship and cart sweep interval sits with the other dynamic-marker settings under
-  `[Dynamic Markers]`. All three are read on the server alone.
+  profiles at once (create it over the host's file API before stopping). The `[Server]` section holds
+  how far behind a player may fall before the server stops holding erased markers open for them; the
+  ship and cart sweep interval sits with the other dynamic-marker settings under
+  `[Markers - Dynamic]`. Both are read on the server alone.
 - Pings work as always and never need the map out.
 - The parchment shows the real world map around you; its position in the hand may need a tweak
   in the Visuals section for your taste.

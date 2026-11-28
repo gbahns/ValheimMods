@@ -6,20 +6,26 @@ using UnityEngine;
 namespace TheGreatestMap
 {
     /// <summary>
-    /// World saving on the server, for hosts whose panel stop is a hard kill (DatHost's is: no
-    /// shutdown save ever appears in its console) and whose dedicated server ignores console
-    /// input.
-    ///  * A file named "save-now" in BepInEx/config/TheGreatestMap/ makes the server save the
-    ///    world and every player's profile at once, then the file is deleted. A deploy script
-    ///    can create it over the host's file API and watch the console for the save.
-    ///  * "Server Autosave Minutes" adds an extra periodic save on top of vanilla's.
-    /// Both are server-only: they do nothing on clients.
+    /// Saving the world on demand, for hosts whose panel stop is a hard kill and whose dedicated
+    /// server ignores console input, so that a deploy can get a world save it has seen happen
+    /// rather than hoping the last autosave was recent.
+    ///
+    /// <para>A file named "save-now" in BepInEx/config/TheGreatestMap/ makes the server save the
+    /// world and every player's profile at once, then the file is deleted. A deploy script
+    /// creates it and watches the console for the save. Server-only: it does nothing on a
+    /// client, which has no world to write.</para>
+    ///
+    /// <para>There was a second half, "Server Autosave Minutes", adding a periodic save on top of
+    /// vanilla's own. It was written for a host this project no longer rents, it was left at 0 in
+    /// every profile it ever reached, and saving the world on a timer is not a map mod's job --
+    /// vanilla already does it, and a host that needs more of it has its own setting for that.
+    /// The trigger is kept because something depends on it: it is how a deploy knows the world
+    /// reached disk before the process was killed.</para>
     /// </summary>
     internal static class ServerSave
     {
         private const string TriggerName = "save-now";
         private static float _nextCheck;
-        private static float _nextAutosave = -1f;
 
         private static string TriggerPath => Path.Combine(Paths.ConfigPath, "TheGreatestMap", TriggerName);
 
@@ -43,16 +49,6 @@ namespace TheGreatestMap
             catch (Exception e)
             {
                 TheGreatestMapMod.Log.LogWarning($"[TheGreatestMap] save-now trigger failed: {e.Message}");
-            }
-
-            float minutes = TgmConfig.ServerAutosaveMinutes.Value;
-            if (minutes <= 0f) { _nextAutosave = -1f; return; }
-            if (_nextAutosave < 0f) { _nextAutosave = now + minutes * 60f; return; }
-            if (now >= _nextAutosave)
-            {
-                _nextAutosave = now + minutes * 60f;
-                TheGreatestMapMod.Log.LogInfo($"[TheGreatestMap] Extra autosave ({minutes:0.#} min interval).");
-                ZNet.instance.SaveWorldAndPlayerProfiles();
             }
         }
     }

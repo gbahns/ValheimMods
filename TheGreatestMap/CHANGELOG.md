@@ -19,7 +19,10 @@
 - General now reads Mod Enabled, Lock Configuration, Show Messages, in that order.
 - Removed "Echo Log To Console", which repeated this mod's log lines in the dev console. The log
   file says the same thing with timestamps and keeps the previous run.
-- Thirteen dead settings left behind by older versions are tidied out of your config file.
+- Removed "Server Autosave Minutes", which saved the world on a timer on top of vanilla's own
+  autosave. Vanilla already does this and a host that needs more has its own setting for it. The
+  save-now file, which makes a server save at once, is unchanged.
+- Fourteen dead settings left behind by older versions are tidied out of your config file.
 - Going back to an older version after this one shows your settings at their defaults: they are
   still in the file, under the new sections, and come back if you update again.
 
