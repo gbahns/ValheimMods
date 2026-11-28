@@ -2089,7 +2089,7 @@ namespace TheGreatestMap
             mod.SetTier("Display", TheGreatestMapMod.Tier.Advanced, "Reveal New Markers Seconds");
             mod.SetTier(GroupSection(Category.Portal), TheGreatestMapMod.Tier.Advanced,
                         "Portals Pulse Seconds");
-            mod.SetTier(WasDynamic, TheGreatestMapMod.Tier.Advanced,
+            mod.SetTier(GroupSection(Category.Ship), TheGreatestMapMod.Tier.Advanced,
                 "Transport Sweep Seconds", "Transport Movement Seconds");
             mod.SetTier("Server", TheGreatestMapMod.Tier.Advanced, "Stop Waiting For A Player After");
             mod.SetTier("Cartography Table", TheGreatestMapMod.Tier.Advanced, "Sync Radius", "Auto Sync Cooldown");
