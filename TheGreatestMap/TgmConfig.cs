@@ -1669,30 +1669,23 @@ namespace TheGreatestMap
             ShowTransportLabels.SettingChanged += (_, __) => Transports.Redraw();
 
             TransportSweepSeconds = mod.BindMoved("Server", GroupSection(Category.Ship), "Transport Sweep Seconds", 5f,
-                "Server only, and marked as the server's so it is plain your copy does nothing. How often the server " +
-                "looks for every ship and cart in the world and tells the clients where " +
-                "they are. These pins answer \"where did I leave it\", not \"where is it this second\": a longship under sail " +
-                "covers 20 m in two seconds, so a tighter interval buys little and costs a walk of every object in the world. " +
-                "The walk is spread over several frames either way. A vessel that is actually moving does not wait " +
-                "on this: see Transport Movement Seconds.", synced: true);
+                "Server only. How often the server walks the world for ships and carts and tells clients where they " +
+                "are. These pins answer \"where did I leave it\", not \"where is it this second\", so a tighter interval " +
+                "buys little and costs a walk of every object in the world. A vessel actually moving does not wait on " +
+                "this -- see Transport Movement Seconds.", synced: true);
 
             TransportLiveSeconds = mod.BindMoved("Server", GroupSection(Category.Ship), "Transport Movement Seconds", 0.25f,
-                "Server only, and marked as the server's so it is plain your copy does nothing. How often a vessel " +
-                "that is on the move has its new position passed on. The sweep above answers \"what is out there\", " +
-                "which is slow because it means walking the world; this answers \"where is it now\" for the vessels " +
-                "already found, which is a lookup each and costs nothing. A ship under sail therefore slides along " +
-                "the map instead of jumping every few seconds, while a harbor of moored ships sends nothing at all, " +
-                "because nothing has moved. Raise it if the server is short of bandwidth.", synced: true);
+                "Server only. How often a vessel already found has its new position passed on -- a lookup each, so " +
+                "it costs nothing. A ship under sail slides along the map instead of jumping every few seconds, while " +
+                "moored ships send nothing, because nothing has moved. Raise it if the server is short of " +
+                "bandwidth.", synced: true);
 
             StopWaitingAfter = mod.BindMoved("Sharing", "Server", "Stop Waiting For A Player After", 5000,
-                "Server only, and marked as the server's so it is plain your copy does nothing. How far behind a player " +
-                "may fall, counted in changes to the shared map, before the server " +
-                "stops holding erased markers open on their behalf. An erasure exists only to stop an older copy of the map " +
-                "putting a deleted marker back, so once everyone has taken it in it is dead weight -- but one person who " +
-                "stops playing would otherwise pin every erasure made afterwards forever. Counted in changes rather than " +
-                "days because what puts a returning player out of step is how much the map moved while they were away, not " +
-                "how long they were gone: a month away from a sleeping server costs nothing. On a map of five people " +
-                "exploring, 5000 changes is roughly two months of ordinary play or a fortnight of hard exploring.",
+                "Server only. How far behind a player may fall, counted in changes to the shared map, before the " +
+                "server stops holding erased markers open for them. An erasure exists only to stop an older copy of " +
+                "the map putting a deleted marker back, and one person who stops playing would otherwise pin every " +
+                "later erasure forever. Counted in changes rather than days because what matters is how much the map " +
+                "moved while they were away. For five people exploring, 5000 is about two months of ordinary play.",
                 synced: true);
 
             // ── what players have made, colored into the map ───────────────────────
@@ -1714,10 +1707,9 @@ namespace TheGreatestMap
                 "are not touched, since only a player's piece carries a builder -- and tells everyone, so this is " +
                 "the server's to switch on: off, it does not do the work and nobody sees it.");
             PaintRoads = mod.BindSynced(Painting, "Paint Paved Roads", true,
-                "Color paved ground into the map, so the roads players have laid show up as roads. The server reads " +
-                "this out of the world's own record of every patch of ground anybody has ever shaped, so a road is " +
-                "on the map whether or not anyone has walked it since -- including the ones laid long before this " +
-                "mod was installed. The server's.");
+                "Server only. Color paved ground into the map, so the roads players have laid show up as roads. Read " +
+                "from the world's own record of every patch of ground anybody has shaped, so a road is on the map " +
+                "whether or not anyone has walked it since -- including ones laid before this mod was installed.");
             PaintDirtPaths = mod.BindSynced(Painting, "Paint Dirt Paths", true,
                 "Color the ground players have flattened with a hoe, which is how most trails between places get " +
                 "made. Read the same way as paved road, from the world's record rather than from anyone walking it. " +
@@ -1749,43 +1741,35 @@ namespace TheGreatestMap
                 "dappling it only looks like dirt. The default is measured rather than chosen: real " +
                 "ground in the game wanders about a seventh either side of its own brightness.");
             PaintDetailMeters = mod.BindSynced(Painting, "Paint Detail Meters", 1f,
-                "Server only. How fine the painting is recorded, in meters. Smaller draws a truer shape -- a two " +
-                "meter path comes out two meters wide rather than filling whatever square it touched -- and costs " +
-                "more to send: the picture goes to every player whenever it changes, and there is a ceiling on how " +
-                "large one message may be. Past that ceiling the server drops farmland, then dirt paths, and says " +
-                "so in its log. Raise this if your world is large enough to hit it. One meter is the size of the " +
-                "smallest floor piece, and the map is drawn from the shape of each piece rather than from a point " +
-                "in it, so going finer than that sharpens where a wall sits rather than what is there. Half a " +
-                "meter is as fine as it goes, and costs four times as many cells as one.");
+                "Server only. How fine the painting is recorded, in meters. Smaller draws a truer shape and costs " +
+                "more to send; past the ceiling on one message the server drops farmland, then dirt paths, and says " +
+                "so in its log. Raise this if your world is large enough to hit it. One meter is the smallest floor " +
+                "piece; half a meter is as fine as it goes and costs four times as many cells.");
             BuildSweepSeconds = mod.BindSynced(Painting, "Build Sweep Seconds", 120f,
-                "Server only. How often the server walks the world for player-built pieces. This is the heaviest " +
-                "sweep the mod does -- four hundred prefabs across every sector -- and a base does not move, so it is " +
-                "spread over many frames and run rarely. Paths and paving are read in the same pass, so this is also " +
-                "how long it can take for ground you have just hoed to reach the map.");
+                "Server only. How often the server walks the world for player-built pieces. The heaviest sweep the " +
+                "mod does -- four hundred prefabs across every sector -- and a base does not move, so it is spread " +
+                "over many frames and run rarely. Paths and paving come in the same pass, so it is also how long " +
+                "ground you have just hoed takes to reach the map.");
             PaintRaisedGround = mod.BindSynced(Painting, "Paint Raised Ground", false,
-                "Whether ground you built up -- a terrace, an earth wall, a causeway across a marsh -- is drawn " +
-                "as well as ground you deliberately made a path of. These are often the landmarks of a base, " +
-                "which is why they get their own setting rather than sharing one with the holes. The server's, " +
-                "since the server is the one looking.");
+                "Server only. Whether ground you built up -- a terrace, an earth wall, a causeway across a marsh -- " +
+                "is drawn as well as ground you deliberately made a path of. These are often the landmarks of a " +
+                "base, which is why they get their own setting rather than sharing one with the holes.");
             PaintDugGround = mod.BindSynced(Painting, "Paint Dug Ground", false,
-                "Whether ground you cut away -- a pit, a moat, a mining scrape -- is drawn. Mostly this is not " +
-                "something anybody meant to draw: the game paints dirt under its own earthworks, so with this " +
-                "on every swing that clipped the ground beside a copper vein comes out on the map as though it " +
-                "were a road. A moat around a base is the exception. The server's, since the server is the one " +
-                "looking.");
+                "Server only. Whether ground you cut away -- a pit, a moat, a mining scrape -- is drawn. Mostly " +
+                "this is not something anybody meant to draw: the game paints dirt under its own earthworks, so " +
+                "every swing that clipped the ground beside a copper vein comes out as though it were a road. A " +
+                "moat around a base is the exception.");
             PaintShapedLeastMeters = mod.BindSynced(Painting, "Shaped Ground Least Meters", 1f,
                 "How far the ground has to have moved before it counts as an earthwork rather than as ground " +
                 "somebody leveled. Below this it is drawn as a dirt path; above it, it is a wall or a hole and " +
                 "only shows if Paint Raised Ground or Paint Dug Ground says so. Raise it if mining scrapes are " +
                 "coming out as yards, lower it if a shallow terrace is.");
             PaintLeastPieces = mod.BindSynced(Painting, "Least Pieces To Draw", 6,
-                "How much building has to stand in one place before the map draws it. Everything a player raises is " +
-                "a piece, so without this the campfire somebody lit while exploring, the workbench put down to " +
-                "repair a hammer and the lone torch on a hilltop all came out as buildings in the middle of " +
-                "nowhere. A cell is drawn when this many pieces stand within twelve meters of it, so a hut counts " +
-                "and a torch does not, and a wall running off the side of a base is not chopped off where the " +
-                "pieces thin out. Counted over a distance rather than over cells, so Paint Detail Meters can change " +
-                "without retuning it. 1 draws everything. The server's, since the server is the one looking.");
+                "Server only. How much building has to stand in one place before the map draws it. Everything a " +
+                "player raises is a piece, so without this the campfire lit while exploring and the lone torch on a " +
+                "hilltop came out as buildings in the middle of nowhere. A cell is drawn when this many pieces stand " +
+                "within twelve meters of it, so a hut counts and a torch does not. Counted over a distance rather " +
+                "than over cells, so Paint Detail Meters can change without retuning it. 1 draws everything.");
             ShowMapPaint = mod.BindRenamed(Painting, "Show Map Painting", "Show Player Developments", false,
                 "EXPERIMENTAL, off by default. Color what the server shares into your own map -- large map, " +
                 "minimap and the parchment alike, with fog and zoom handled for free. Off leaves the map exactly " +
