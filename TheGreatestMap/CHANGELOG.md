@@ -2,9 +2,10 @@
 
 ## 4.18.0 — unreleased
 
-- Every setting about a kind of thing is now in the section named after the heading that kind
-  stands under in the marker list -- Resources, Points of Interest, Places, Placed Markers,
-  Dynamic Markers -- instead of being spread across Recording, Display, Icons and Catalog.
+- Every setting about a kind of thing is now in one section, named after the heading that kind
+  stands under in the marker list: Markers - Dynamic, Markers - Placed, Markers - Places,
+  Markers - Points of Interest, Markers - Resources. They used to be spread across Recording,
+  Display, Icons and Catalog.
 - Kinds are alphabetical, and every setting begins with the name of its kind, so searching for
   one kind finds everything about it. "Record Berries" is now "Berries Recorded", "Show Berries"
   is "Berries Shown", and the five settings that named a kind without starting with it were

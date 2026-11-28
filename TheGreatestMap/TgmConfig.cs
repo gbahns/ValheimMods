@@ -782,7 +782,11 @@ namespace TheGreatestMap
         /// on the map. They behave differently enough to be worth keeping apart: nothing here is
         /// recorded, shared or saved.
         /// </summary>
-        private const string Dynamic = "Dynamic Markers";
+        /// <summary>
+        /// Where the dynamic-marker settings used to live, before they joined the kinds they are
+        /// about. Only ever read from now.
+        /// </summary>
+        private const string WasDynamic = "Dynamic Markers";
 
         /// <summary>
         /// Settings for what is colored into the map picture rather than pinned on top of it.
@@ -840,7 +844,29 @@ namespace TheGreatestMap
         /// alphabetically; the settings within a kind come in the order they are bound here, and
         /// a config manager is told the same order through <c>Order</c>.</para>
         /// </summary>
-        private static string GroupSection(Category cat) => Categories.GroupLabel(Categories.GroupOf(cat));
+        private static string GroupSection(Category cat) => "Markers - " + GroupName(Categories.GroupOf(cat));
+
+        /// <summary>
+        /// The second half of a marker section's name.
+        ///
+        /// <para>Not <see cref="Categories.GroupLabel"/>, which is the heading the marker list
+        /// draws and has to read as one on its own: "Dynamic Markers" is right above a list of
+        /// markers and wrong after the word Markers. These say the same thing in the shape a
+        /// section name wants, so that all five sort together under Markers and read as one
+        /// family.</para>
+        /// </summary>
+        private static string GroupName(Group g)
+        {
+            switch (g)
+            {
+                case Group.Resources: return "Resources";
+                case Group.Points:    return "Points of Interest";
+                case Group.Places:    return "Places";
+                case Group.Yours:     return "Placed";
+                case Group.Dynamic:   return "Dynamic";
+                default:              return g.ToString();
+            }
+        }
 
         // What was left of Display once the per-kind settings went to their kinds: fifty-seven
         // settings about the map itself, in one pile. These are the piles it was really made of.
@@ -1200,17 +1226,6 @@ namespace TheGreatestMap
                 "Color of portal markers, which are worth picking out of the crowd because they are how you travel. " +
                 "The default pair is two shades of orange; #A05BDD with #B07CFF as the pulse is a good violet " +
                 "alternative.");
-            PortalLook = mod.BindMoved("Display", GroupSection(Category.Portal), "Portals Marker Style", TheGreatestMap.PortalLook.ColoredPins,
-                "How the portal markers drawn from the server's list are drawn. ColoredPins is the plain portal pin " +
-                "in the portal color, which is loud and says nothing about which portal it is, and is the " +
-                "default. Icons is the game's " +
-                "own build-menu render of that portal, which tells the wood one from the stone one and a modded one " +
-                "from both, and is quiet on a busy map because a picture of a thing cannot also be a flat color. The " +
-                "last two put the render and the color together: OutlinedIcons traces the color around the render's " +
-                "own outline, which thickens it and colors it at once, and BoldOutlinedIcons traces it thicker. " +
-                "Whichever you pick, a portal nobody can build has no render and falls back to the Portals and " +
-                "Stone Portals icon settings.",
-                oldKey: "Portal Marker Style");
             StonePortalColor = mod.BindMoved("Display", Palette, "Stone Portal Marker Color", Colors.FromHex("#00B4FF"),
                 "Color of the markers for portals that take ore and metal through, so the one that carries the copper " +
                 "home is not the same color as the six that do not. Far from the portal color on purpose -- these are " +
@@ -1220,10 +1235,6 @@ namespace TheGreatestMap
                 "Portal markers fade back and forth between their color and this one, so they catch the eye on a busy " +
                 "map. Two shades of the same color read as a gentle pulse; two different colors are far louder. Pull " +
                 "the alpha slider to zero for a steady color instead.");
-            PortalPulseSeconds = mod.BindMoved("Display", GroupSection(Category.Portal), "Portals Pulse Seconds", 2f,
-                "How long one fade from the portal color to the pulse color and back takes. Lower is faster; " +
-                "0 stops the fade.",
-                oldKey: "Portal Pulse Seconds");
             RevealNewMarkers = mod.BindLocal("Display", "Reveal New Markers Seconds", 30f,
                 "How long a marker you have just recorded is drawn on both maps even though its kind or its icon is " +
                 "hidden, so writing something down always shows you what you wrote. 0 turns it off. It does not " +
@@ -1384,7 +1395,7 @@ namespace TheGreatestMap
                     // theirs in Display, so both are looked for -- the nearer home first, and
                     // CarryOver only takes a value when the setting is still at its default, so
                     // asking twice cannot overwrite the answer the first one found.
-                    ? mod.CarryOver(mod.BindMoved(Dynamic, GroupSection(cat), label + " Shown", true, LiveShowNote(label),
+                    ? mod.CarryOver(mod.BindMoved(WasDynamic, GroupSection(cat), label + " Shown", true, LiveShowNote(label),
                                                   oldKey: "Show " + label),
                                     "Display", GroupSection(cat), label + " Shown", true, oldKey: "Show " + label)
                     : mod.BindMoved("Display", GroupSection(cat), label + " Shown", true,
@@ -1418,10 +1429,10 @@ namespace TheGreatestMap
                 }
                 else if (Categories.IsLive(cat))
                 {
-                LiveOnMinimap[cat] = mod.BindMoved(Dynamic, GroupSection(cat), label + " On Minimap", true,
+                LiveOnMinimap[cat] = mod.BindMoved(WasDynamic, GroupSection(cat), label + " On Minimap", true,
                     "Show the " + label.ToLowerInvariant() + " on the small minimap, when they are shown at all. " +
                     "Off leaves them on the large map alone.");
-                LiveSize[cat] = mod.BindMovedRange(Dynamic, GroupSection(cat), label + " Marker Size", 100, 50, 400,
+                LiveSize[cat] = mod.BindMovedRange(WasDynamic, GroupSection(cat), label + " Marker Size", 100, 50, 400,
                     "Size of the " + label.ToLowerInvariant() + " drawn on the map, as a percentage of the normal " +
                     "marker size. It goes to 400 where a recorded kind stops at 100, because these are the few " +
                     "moving things on a map of still ones and there are a handful of them against thousands of " +
@@ -1464,6 +1475,7 @@ namespace TheGreatestMap
                     "with clear line of sight. Interacting, or having them under the crosshair within reach, always counts.",
                     tier: TheGreatestMapMod.Tier.Advanced);
                 }
+                OneOffs(mod, cat);
                 if (Categories.UsesPrefabList(cat))
                 {
                     CategoryPrefabs[cat] = mod.BindMoved("Catalog", GroupSection(cat), label + " Prefabs", Categories.DefaultPrefabs(cat),
@@ -1479,17 +1491,6 @@ namespace TheGreatestMap
                     "or pin:<VanillaPinType> such as pin:Icon0, pin:Memorial, pin:Boss.",
                     tier: TheGreatestMapMod.Tier.Hidden, oldKey: label);
             }
-            // Beside the kinds in the Icons section, though it is not a kind of its own. A
-            // stone portal is a portal -- it belongs to the Portal row, the Portal color and the
-            // Portal switch, and only the picture differs -- so making it a category to give it
-            // a picture would have split one idea in two everywhere else to settle one line.
-            StonePortalIcon = mod.BindMoved("Icons", GroupSection(Category.Portal), "Portals Stone Icon", Portals.StoneIconDefault,
-                "The picture for an ore-carrying portal that nobody can build, and so has no build-menu render " +
-                "of its own -- a modded one. Anything you can build wears its own render, and on ColoredPins every " +
-                "portal wears the plain pin, so this is only ever reached by that one case. Takes the same forms as " +
-                "the other icons, plus drawn:stoneportal for the stone arch this mod draws itself.",
-                tier: TheGreatestMapMod.Tier.Hidden, oldKey: "Stone Portals");
-            StonePortalIcon.SettingChanged += (_, __) => Portals.Redraw();
 
             OrderTheCatalogOnce();
             FixShippedIconsOnce();
@@ -1654,37 +1655,7 @@ namespace TheGreatestMap
                 "them, which is a lot to lose for a change made about berry bushes.");
             ShowBossLabels.SettingChanged += (_, __) => ClientPins.RedrawLabels();
 
-            CustomBossMarkers = mod.BindMoved("Display", GroupSection(Category.BossAltar), "Boss Altars Custom Markers", false,
-                "Draw this mod's own marker for a boss altar instead of the game's pin: the boss's own trophy, named " +
-                "for him, where the game draws one picture for all of them. The game marks every altar on every map, " +
-                "so a marker of this mod's beside one is the same stones twice -- on, ours is drawn and the game's " +
-                "pins are hidden; off, the game's stand as they always did. One marker per altar either way, whether " +
-                "or not this mod has ever recorded that one: these are drawn from what the game has marked rather " +
-                "than from what has been written down.",
-                oldKey: "Show Custom Boss Markers");
-            CustomBossMarkers.SettingChanged += (_, __) =>
-            {
-                OwnMarks.Forget();
-                // Put the game's pins back on the way out. The pass that hides them only runs
-                // while this is on, so nothing else would.
-                if (!CustomBossMarkers.Value)
-                    VanillaPins.SetDrawn(Minimap.instance, Minimap.PinType.Boss, true);
-                WorldPins.Redraw();
-                ClientPins.Restyle();
-            };
 
-            CustomHildirMarkers = mod.BindMoved("Display", GroupSection(Category.HildirQuest), "Hildir Quests Custom Markers", false,
-                "Draw this mod's own markers for the three places Hildir sends you instead of the game's. Nothing is " +
-                "recorded for her errands -- the game marks all three itself once she has asked -- so this is a swap " +
-                "and not an addition: on, ours are drawn and the game's are hidden; off, the game's stand as they " +
-                "always did. Ours are drawn from the game's own marks, so they appear and go with her quests.",
-                oldKey: "Show Custom Hildir Markers");
-            CustomHildirMarkers.SettingChanged += (_, __) =>
-            {
-                OwnMarks.Forget();
-                WorldPins.Redraw();
-                ClientPins.Restyle();
-            };
 
             ShowPortalLabels = mod.BindMoved("Display", Labels, "Show Portal Labels", true,
                 "Write portal names on the large map. Kept apart from the marker labels because the two are not the " +
@@ -1693,12 +1664,12 @@ namespace TheGreatestMap
                 "these gone while keeping the rest.");
             ShowPortalLabels.SettingChanged += (_, __) => Portals.Redraw();
 
-            ShowTransportLabels = mod.BindMoved("Display", Dynamic, "Show Transport Labels", false,
+            ShowTransportLabels = mod.BindMoved("Display", GroupSection(Category.Ship), "Show Transport Labels", false,
                 "Write the name of each ship and cart beside its pin on the large map. Off by default: a harbor of six " +
                 "ships writes six names across the coast, the icon already says what is there, and hovering a pin names it.");
             ShowTransportLabels.SettingChanged += (_, __) => Transports.Redraw();
 
-            TransportSweepSeconds = mod.BindMoved("Server", Dynamic, "Transport Sweep Seconds", 5f,
+            TransportSweepSeconds = mod.BindMoved("Server", GroupSection(Category.Ship), "Transport Sweep Seconds", 5f,
                 "Server only, and marked as the server's so it is plain your copy does nothing. How often the server " +
                 "looks for every ship and cart in the world and tells the clients where " +
                 "they are. These pins answer \"where did I leave it\", not \"where is it this second\": a longship under sail " +
@@ -1706,7 +1677,7 @@ namespace TheGreatestMap
                 "The walk is spread over several frames either way. A vessel that is actually moving does not wait " +
                 "on this: see Transport Movement Seconds.", synced: true);
 
-            TransportLiveSeconds = mod.BindMoved("Server", Dynamic, "Transport Movement Seconds", 0.25f,
+            TransportLiveSeconds = mod.BindMoved("Server", GroupSection(Category.Ship), "Transport Movement Seconds", 0.25f,
                 "Server only, and marked as the server's so it is plain your copy does nothing. How often a vessel " +
                 "that is on the move has its new position passed on. The sweep above answers \"what is out there\", " +
                 "which is slow because it means walking the world; this answers \"where is it now\" for the vessels " +
@@ -1917,7 +1888,13 @@ namespace TheGreatestMap
         /// </summary>
         private static System.Collections.Generic.IEnumerable<Category> InGroupOrder()
         {
-            foreach (var group in Categories.AllGroups)
+            var groups = new System.Collections.Generic.List<Group>(Categories.AllGroups);
+            // Alphabetical by section, which is the order the config file writes the sections in
+            // whatever we do -- BepInEx sorts the headings -- so binding in any other order would
+            // read as one order in the file and another in a config manager.
+            groups.Sort((a, b) => string.Compare(GroupName(a), GroupName(b),
+                                                 System.StringComparison.OrdinalIgnoreCase));
+            foreach (var group in groups)
             {
                 var kinds = new System.Collections.Generic.List<Category>();
                 foreach (var cat in Categories.All)
@@ -1947,6 +1924,11 @@ namespace TheGreatestMap
         /// </summary>
         private static ConfigDefinition WhereItLivesNow(ConfigDefinition was)
         {
+            // "Markers - Dynamic" and its four siblings also begin "Markers - ", and they are
+            // where settings live now rather than where they lived; nothing here is about them.
+            foreach (var group in Categories.AllGroups)
+                if (was.Section == "Markers - " + GroupName(group)) return was;
+
             bool perKind = was.Section.StartsWith("Markers - ", System.StringComparison.Ordinal);
             if (!perKind && was.Section != "Markers") return was;
 
@@ -1972,6 +1954,83 @@ namespace TheGreatestMap
             return was;
         }
 
+        /// <summary>
+        /// The few settings that belong to one kind and to nothing else.
+        ///
+        /// <para>Bound with that kind, so that they sit beside its other settings instead of
+        /// at the top or the foot of a section it shares with five other kinds -- which is what
+        /// happened while they were bound where they used to live, among the colors and the
+        /// labels. Being about one kind is also why they were renamed to begin with its name,
+        /// like everything else here.</para>
+        /// </summary>
+        private static void OneOffs(TheGreatestMapMod mod, Category cat)
+        {
+            switch (cat)
+            {
+                case Category.Portal:
+                    PortalLook = mod.BindMoved("Display", GroupSection(Category.Portal), "Portals Marker Style", TheGreatestMap.PortalLook.ColoredPins,
+                        "How the portal markers drawn from the server's list are drawn. ColoredPins is the plain portal pin " +
+                        "in the portal color, which is loud and says nothing about which portal it is, and is the " +
+                        "default. Icons is the game's " +
+                        "own build-menu render of that portal, which tells the wood one from the stone one and a modded one " +
+                        "from both, and is quiet on a busy map because a picture of a thing cannot also be a flat color. The " +
+                        "last two put the render and the color together: OutlinedIcons traces the color around the render's " +
+                        "own outline, which thickens it and colors it at once, and BoldOutlinedIcons traces it thicker. " +
+                        "Whichever you pick, a portal nobody can build has no render and falls back to the Portals and " +
+                        "Stone Portals icon settings.",
+                        oldKey: "Portal Marker Style");
+                    PortalPulseSeconds = mod.BindMoved("Display", GroupSection(Category.Portal), "Portals Pulse Seconds", 2f,
+                        "How long one fade from the portal color to the pulse color and back takes. Lower is faster; " +
+                        "0 stops the fade.",
+                        oldKey: "Portal Pulse Seconds");
+                    // Beside the kinds in the Icons section, though it is not a kind of its own. A
+                    // stone portal is a portal -- it belongs to the Portal row, the Portal color and the
+                    // Portal switch, and only the picture differs -- so making it a category to give it
+                    // a picture would have split one idea in two everywhere else to settle one line.
+                    StonePortalIcon = mod.BindMoved("Icons", GroupSection(Category.Portal), "Portals Stone Icon", Portals.StoneIconDefault,
+                        "The picture for an ore-carrying portal that nobody can build, and so has no build-menu render " +
+                        "of its own -- a modded one. Anything you can build wears its own render, and on ColoredPins every " +
+                        "portal wears the plain pin, so this is only ever reached by that one case. Takes the same forms as " +
+                        "the other icons, plus drawn:stoneportal for the stone arch this mod draws itself.",
+                        tier: TheGreatestMapMod.Tier.Hidden, oldKey: "Stone Portals");
+                    StonePortalIcon.SettingChanged += (_, __) => Portals.Redraw();
+                    break;
+                case Category.BossAltar:
+                    CustomBossMarkers = mod.BindMoved("Display", GroupSection(Category.BossAltar), "Boss Altars Custom Markers", false,
+                        "Draw this mod's own marker for a boss altar instead of the game's pin: the boss's own trophy, named " +
+                        "for him, where the game draws one picture for all of them. The game marks every altar on every map, " +
+                        "so a marker of this mod's beside one is the same stones twice -- on, ours is drawn and the game's " +
+                        "pins are hidden; off, the game's stand as they always did. One marker per altar either way, whether " +
+                        "or not this mod has ever recorded that one: these are drawn from what the game has marked rather " +
+                        "than from what has been written down.",
+                        oldKey: "Show Custom Boss Markers");
+                    CustomBossMarkers.SettingChanged += (_, __) =>
+                    {
+                        OwnMarks.Forget();
+                        // Put the game's pins back on the way out. The pass that hides them only runs
+                        // while this is on, so nothing else would.
+                        if (!CustomBossMarkers.Value)
+                            VanillaPins.SetDrawn(Minimap.instance, Minimap.PinType.Boss, true);
+                        WorldPins.Redraw();
+                        ClientPins.Restyle();
+                    };
+                    break;
+                case Category.HildirQuest:
+                    CustomHildirMarkers = mod.BindMoved("Display", GroupSection(Category.HildirQuest), "Hildir Quests Custom Markers", false,
+                        "Draw this mod's own markers for the three places Hildir sends you instead of the game's. Nothing is " +
+                        "recorded for her errands -- the game marks all three itself once she has asked -- so this is a swap " +
+                        "and not an addition: on, ours are drawn and the game's are hidden; off, the game's stand as they " +
+                        "always did. Ours are drawn from the game's own marks, so they appear and go with her quests.",
+                        oldKey: "Show Custom Hildir Markers");
+                    CustomHildirMarkers.SettingChanged += (_, __) =>
+                    {
+                        OwnMarks.Forget();
+                        WorldPins.Redraw();
+                        ClientPins.Restyle();
+                    };
+                    break;
+            }
+        }
         /// <summary>
         /// The lines older versions left in everybody's config file. See
         /// <see cref="TheGreatestMapMod.Forget"/> for why they are still there at all.
@@ -2030,7 +2089,7 @@ namespace TheGreatestMap
             mod.SetTier("Display", TheGreatestMapMod.Tier.Advanced, "Reveal New Markers Seconds");
             mod.SetTier(GroupSection(Category.Portal), TheGreatestMapMod.Tier.Advanced,
                         "Portals Pulse Seconds");
-            mod.SetTier(Dynamic, TheGreatestMapMod.Tier.Advanced,
+            mod.SetTier(WasDynamic, TheGreatestMapMod.Tier.Advanced,
                 "Transport Sweep Seconds", "Transport Movement Seconds");
             mod.SetTier("Server", TheGreatestMapMod.Tier.Advanced, "Stop Waiting For A Player After");
             mod.SetTier("Cartography Table", TheGreatestMapMod.Tier.Advanced, "Sync Radius", "Auto Sync Cooldown");

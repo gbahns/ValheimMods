@@ -766,11 +766,11 @@ under in the marker list, so the words in the config file are the words on the s
 
 | Section | Kinds |
 |---|---|
-| `[Resources]` | Berries, Herbs, Mushrooms, Ore, Plants, Seeds |
-| `[Points of Interest]` | Dungeons, Enemy Bases, Nests, Runestones, Spawners, Structures |
-| `[Places]` | Boss Altars, Hildir Quests, Traders |
-| `[Placed Markers]` | Big Game, Fish |
-| `[Dynamic Markers]` | Campfires, Carts, Players, Portals, Ships, Workbenches |
+| `[Markers - Dynamic]` | Campfires, Carts, Players, Portals, Ships, Workbenches |
+| `[Markers - Placed]` | Big Game, Fish |
+| `[Markers - Places]` | Boss Altars, Hildir Quests, Traders |
+| `[Markers - Points of Interest]` | Dungeons, Enemy Bases, Nests, Runestones, Spawners, Structures |
+| `[Markers - Resources]` | Berries, Herbs, Mushrooms, Ore, Plants, Seeds |
 
 Kinds are alphabetical, and every key begins with the name of its kind -- `Ore Recorded`,
 `Ore Shown`, `Ore On Minimap`, `Ore Marker Size`, and so on down to `Ore Prefabs` and `Ore Icon`.
