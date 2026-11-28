@@ -15,7 +15,6 @@ namespace TheGreatestMap
         internal static ConfigEntry<KeyboardShortcut> LegendKey;
         internal static ConfigEntry<KeyboardShortcut> HighlightPlayersKey;
         internal static ConfigEntry<bool> ShowMessages;
-        internal static ConfigEntry<bool> EchoLogToConsole;
 
         // ── Sharing rules (server-synced) ───────────────────────────────────────────
         internal static ConfigEntry<bool> LockConfiguration;
@@ -899,13 +898,6 @@ namespace TheGreatestMap
                 "other on a map carrying hundreds of markers. Press again, or close the map, to bring it all back. " +
                 "Only players who are sharing their position can be shown, which is all the game tells your client.");
 
-            EchoLogToConsole = mod.BindLocal("General", "Echo Log To Console", false,
-                "Repeat this mod's own log lines in the dev console (F5) as they happen. Off by default; it is for " +
-                "watching a sync, a repair or a conversion without alt-tabbing to the log file.");
-
-            ShowMessages = mod.BindLocal("General", "Show Messages", true,
-                "Show small top-left messages when the map is taken out, a marker is recorded, and so on.");
-
             LockConfiguration = mod.BindSynced("General", "Lock Configuration", true,
                 "Only server admins may change the settings marked [Synced with Server]. Those are the rules of the " +
                 "shared map rather than personal taste: who may erase a marker, how near and how often two players' maps " +
@@ -915,6 +907,9 @@ namespace TheGreatestMap
                 "Everything else stays yours. Off lets any player set them for the whole server, which is the " +
                 "behavior before 1.2.0. No effect in single player or when you host the game yourself.");
             mod.LockConfig(LockConfiguration);
+
+            ShowMessages = mod.BindLocal("General", "Show Messages", true,
+                "Show small top-left messages when the map is taken out, a marker is recorded, and so on.");
 
             SharingMode = mod.BindSynced("Sharing", "Sharing Mode", TheGreatestMap.SharingMode.Table,
                 "Table: markers travel like exploration. What you record or place stays on your own map until you merge " +
@@ -1934,6 +1929,10 @@ namespace TheGreatestMap
                        // Renamed, too long ago to be worth carrying a value across.
                        "Flash Crossed Off Markers", "Portal Markers Look Like");
             mod.Forget("Icons", "Sightings");
+            // Repeated this mod's log lines in the dev console. Never used, and the log file says
+            // the same thing with timestamps and survives a crash, which is where anybody
+            // diagnosing this actually looks.
+            mod.Forget("General", "Echo Log To Console");
         }
 
         /// <summary>

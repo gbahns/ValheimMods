@@ -12,7 +12,10 @@
 - Tuning numbers now sit behind a config manager's Advanced checkbox, and the prefab-id lists are
   not listed at all. Both still work and are still in the config file.
 - Your settings are carried across every move, so nothing you had set changes.
-- Twelve dead settings left behind by older versions are tidied out of your config file.
+- General now reads Mod Enabled, Lock Configuration, Show Messages, in that order.
+- Removed "Echo Log To Console", which repeated this mod's log lines in the dev console. The log
+  file says the same thing with timestamps and keeps the previous run.
+- Thirteen dead settings left behind by older versions are tidied out of your config file.
 - Going back to an older version after this one shows your settings at their defaults: they are
   still in the file, under the new sections, and come back if you update again.
 

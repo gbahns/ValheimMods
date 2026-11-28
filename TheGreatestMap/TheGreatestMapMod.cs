@@ -105,13 +105,11 @@ namespace TheGreatestMap
         {
             Instance = this;
             Log = Logger;
-            // Everything this mod logs can be repeated in the dev console, so that watching a
-            // sync or a repair does not mean alt-tabbing to a file. Hooked at the source rather
-            // than at the hundreds of places that log, which also means a line added later is
-            // carried without anybody remembering to.
-            Log.LogEvent += EchoToConsole;
-
-            ModEnabled = Config.Bind("General", "Mod Enabled", true,
+            // Through the helper rather than Config.Bind, so that it is numbered like every other
+            // setting. Bound first and numbered highest, it is the first thing in the first
+            // section, which is where the switch for the whole mod belongs. A config manager
+            // sorts a section by name and would have put it third.
+            ModEnabled = BindLocal("General", "Mod Enabled", true,
                 "Master toggle for the entire mod. Set to false to disable every patch, the pocket map, " +
                 "pin sharing, auto-recording and the console commands without removing the DLL. " +
                 "Not server-synced. Requires a game restart to take effect.");
@@ -679,20 +677,6 @@ namespace TheGreatestMap
             if (TgmConfig.ShowMessages == null || !TgmConfig.ShowMessages.Value) return;
             if (MessageHud.instance == null) return;
             MessageHud.instance.ShowMessage(MessageHud.MessageType.TopLeft, text);
-        }
-
-        /// <summary>
-        /// Repeat one of our log lines in the dev console, when asked to.
-        ///
-        /// Off unless switched on: the console holds a limited scrollback and this mod is
-        /// talkative during a conversion. Guarded rather than trusted, because a log line can
-        /// arrive from whatever thread did the logging and the console is Unity's.
-        /// </summary>
-        private static void EchoToConsole(object sender, LogEventArgs e)
-        {
-            if (TgmConfig.EchoLogToConsole == null || !TgmConfig.EchoLogToConsole.Value) return;
-            if (e == null || e.Data == null) return;
-            try { Console.instance?.AddString(e.Data.ToString()); } catch (Exception) { /* never worth a crash */ }
         }
 
         /// <summary>Write a line into the dev console, if one is open to write to.</summary>
