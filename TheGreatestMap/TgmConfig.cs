@@ -797,14 +797,7 @@ namespace TheGreatestMap
         /// Player Developments and Show Player Developments -- and including Sharp Minimap,
         /// which is about drawing this on the minimap and not about the minimap.</para>
         /// </summary>
-        private const string Painting = "Player-Built Structures";
-
-        /// <summary>
-        /// The heading before Player-Built Structures, carried for one release. It never shipped
-        /// -- 4.18.0 is unreleased -- so this only matters to the profiles it was tested in, and
-        /// unlike Map Painting it can go whenever the unreleased marker rules do.
-        /// </summary>
-        private const string WasPainting = "Player Developments";
+        private const string Painting = "Player Developments";
 
         /// <summary>
         /// Every color, in one place.
@@ -1921,8 +1914,7 @@ namespace TheGreatestMap
             // Named for the technique until 4.18.0; nothing in it changed but the heading, so
             // every key moves across as it stands. This one matters to everybody, not just to the
             // profiles the unreleased layouts were tested in.
-            if (was.Section == "Map Painting" || was.Section == WasPainting)
-                return new ConfigDefinition(Painting, was.Key);
+            if (was.Section == "Map Painting") return new ConfigDefinition(Painting, was.Key);
 
             bool perKind = was.Section.StartsWith("Markers - ", System.StringComparison.Ordinal);
             if (!perKind && was.Section != "Markers") return was;

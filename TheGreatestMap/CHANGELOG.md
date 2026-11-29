@@ -19,8 +19,8 @@
 - General now reads Mod Enabled, Lock Configuration, Show Messages, in that order.
 - Removed "Echo Log To Console", which repeated this mod's log lines in the dev console. The log
   file says the same thing with timestamps and keeps the previous run.
-- The Map Painting section is now called Player-Built Structures, which is what every setting in
-  it is about; painting was only how it is drawn.
+- The Map Painting section is now called Player Developments, which is what every setting in it
+  is about; painting was only how it is drawn.
 - Removed "Server Autosave Minutes", which saved the world on a timer on top of vanilla's own
   autosave. Vanilla already does this and a host that needs more has its own setting for it. The
   save-now file, which makes a server save at once, is unchanged.
