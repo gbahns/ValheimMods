@@ -105,6 +105,35 @@ namespace TheGreatestMap
         private readonly Harmony _harmony = new Harmony(ModGuid);
         private static ConfigSync _configSync;
 
+        /// <summary>
+        /// Whether whatever this client is connected to is running this mod as well.
+        ///
+        /// <para>Three cases, one test. A host or a single-player game <i>is</i> the server, so
+        /// the answer is yes by definition. A client on a server that has the mod is sent the
+        /// server's settings during the connection handshake, and ServerSync marks that by
+        /// handing over the deciding: IsSourceOfTruth goes false and stays false until the
+        /// connection ends. A client on a server without the mod is sent nothing and goes on
+        /// deciding for itself, which is the whole of the difference.</para>
+        ///
+        /// <para>Asked late rather than cached. The handshake runs at OnNewConnection, long
+        /// before the world is drawn, so anything asking at the moment a player touches
+        /// something already has its answer; a cached copy would only be a stale one to carry
+        /// across a relog.</para>
+        ///
+        /// <para>No ConfigSync at all answers no, which is the safe way round: the thing that
+        /// hangs off this is a sweep that deletes pins, and a yes it could not justify would
+        /// run that sweep.</para>
+        /// </summary>
+        internal static bool ServerHasThisMod
+        {
+            get
+            {
+                var net = ZNet.instance;
+                if (net == null || net.IsServer()) return true;
+                return _configSync != null && !_configSync.IsSourceOfTruth;
+            }
+        }
+
         private void Awake()
         {
             Instance = this;

@@ -23,7 +23,6 @@ namespace TheGreatestMap
         internal static ConfigEntry<bool> RequireMapOutToEdit;
         internal static ConfigEntry<bool> RequireMapOutToRecord;
         internal static ConfigEntry<int> CrossOffMinedDownTo;
-        internal static ConfigEntry<bool> TableCarriesPins;
         internal static ConfigEntry<float> ExchangeRadius;
         internal static ConfigEntry<float> ExchangeCooldown;
         internal static ConfigEntry<bool> ExchangeExploration;
@@ -1308,24 +1307,6 @@ namespace TheGreatestMap
             RequireMapOutToRecord = mod.BindSynced("Sharing", "Require Map Out To Record", true,
                 "Automatic recording of found things only happens while the pocket map is out. Turn off to record " +
                 "found things whenever you are within the record radius, map or no map.");
-            // "Vanilla Pins" and not "Player Markers", which it was called until it stopped
-            // being true: this mod lets a player place markers of any of its own kinds by hand,
-            // and not one of them is affected here. What is affected is vanilla's five, which
-            // the mod already names Vanilla Pins over in Marker Labels.
-            //
-            // The old tooltip's last sentence promised a plain copy of recorded markers beside
-            // the real one, which was so while a "pin:" icon key borrowed vanilla's pin type
-            // along with its picture. IconRegistry.TypeFor gives every marker a number of this
-            // mod's own now, so the write guard holds all of them back whichever way this is
-            // set, and the warning was describing a bug that is fixed.
-            TableCarriesPins = mod.BindMoved("Sharing", "Sharing", "Table Carries Vanilla Pins", false,
-                "Vanilla's own pin sharing, off by default: whether the five pins vanilla lets you place by hand " +
-                "are written to a cartography table and read back out of one. Your maps still merge at a table " +
-                "either way -- this is about pins, not explored ground. This mod's own markers never go to a " +
-                "table, because a player without the mod cannot draw them, and boss, Hildir and memorial pins " +
-                "travel as in vanilla regardless. Off, pins already taken in from somebody else's table are swept " +
-                "off your map as well; the ones you placed yourself are left alone.",
-                synced: true, oldKey: "Table Carries Player Markers");
 
             // All three are the server's. A table visit is not a local act: its last step is a
             // merge of your map with the shared map on the server, so how readily you touch a
@@ -2128,6 +2109,10 @@ namespace TheGreatestMap
                        // Renamed, too long ago to be worth carrying a value across.
                        "Flash Crossed Off Markers", "Portal Markers Look Like");
             mod.Forget("Icons", "Sightings");
+            // Vanilla's own pin sharing through a cartography table, which is now worked out
+            // rather than chosen: see TheGreatestMapMod.ServerHasThisMod. Both names, because
+            // the setting was renamed and deleted in the one release, so a file can hold either.
+            mod.Forget("Sharing", "Table Carries Vanilla Pins", "Table Carries Player Markers");
             // Repeated this mod's log lines in the dev console. Never used, and the log file says
             // the same thing with timestamps and survives a crash, which is where anybody
             // diagnosing this actually looks.

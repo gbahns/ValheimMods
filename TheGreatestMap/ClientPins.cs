@@ -1959,10 +1959,23 @@ namespace TheGreatestMap
                 : $"Crossed off {gone} markers. Click one again to put it back.");
         }
 
-        /// <summary>Sweeps stale player-placed pins that vanilla imported from a table before this mod.</summary>
+        /// <summary>
+        /// Sweeps the vanilla pins that came in from somebody else's cartography table.
+        ///
+        /// <para>Only where the server has this mod, which is the case in which they are
+        /// duplicates: there the markers themselves travel through the shared map, with an
+        /// identity, so the table's copy is the same places again by a route that cannot tell it
+        /// has seen them before -- and every player who reads a table writes its pins into the
+        /// next one, which is how a map ends up carpeted. Where the server does not have the
+        /// mod, the table is the only way a marker reaches anybody at all, and taking those pins
+        /// off would leave the player with nothing.</para>
+        ///
+        /// <para>Pins carrying owner 0 are spared either way: those are the player's own, placed
+        /// by hand here rather than arrived from anywhere.</para>
+        /// </summary>
         internal static void SweepImportedPlayerPins()
         {
-            if (Map == null || TgmConfig.TableCarriesPins.Value) return;
+            if (Map == null || !TheGreatestMapMod.ServerHasThisMod) return;
             foreach (var pin in new List<Minimap.PinData>(Access.Pins(Map)))
             {
                 if (pin.m_ownerID == 0L || IsOurs(pin)) continue;
@@ -2595,8 +2608,8 @@ namespace TheGreatestMap
     // Writing to a cartography table: hide player-placed pins from the serializer by clearing
     // m_save for the duration of the call, then restore.
     //
-    // A marker of one of this mod's own kinds never goes to a table, even when the table is set to
-    // carry player markers. Its type is a number this mod made up: a client without the mod looks
+    // A marker of one of this mod's own kinds never goes to a table, whoever is hosting. Its
+    // type is a number this mod made up: a client without the mod looks
     // that number up in the game's icon list, finds nothing, and indexes its visibility array past
     // the end. Nothing is lost by holding them back -- such a client could not draw them anyway --
     // and the table is the one place a marker of ours can reach somebody who is not running this.
@@ -2605,7 +2618,11 @@ namespace TheGreatestMap
     {
         private static void Prefix(Minimap __instance, ref List<Minimap.PinData> __state)
         {
-            bool carry = TgmConfig.TableCarriesPins.Value;
+            // Vanilla's five travel the vanilla way only where there is no other way: on a
+            // server without this mod the table is the whole of sharing, and on one with it the
+            // table's copy is a second, identity-less copy of what the shared map already
+            // carries properly.
+            bool carry = !TheGreatestMapMod.ServerHasThisMod;
             __state = new List<Minimap.PinData>();
             foreach (var pin in Access.Pins(__instance))
             {
@@ -2644,7 +2661,7 @@ namespace TheGreatestMap
     {
         private static bool Prefix(Minimap.PinType type, ref Minimap.PinData __result)
         {
-            if (!ClientPins.InTableRead || TgmConfig.TableCarriesPins.Value) return true;
+            if (!ClientPins.InTableRead || !TheGreatestMapMod.ServerHasThisMod) return true;
             if (!PinTypes.IsPlayerPlaceable((int)type)) return true;
             __result = null;
             return false;
