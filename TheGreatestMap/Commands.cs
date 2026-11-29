@@ -136,7 +136,7 @@ namespace TheGreatestMap
                     args.Context.AddString(TableSync.SyncNow(player, announceMissing: false)
                         ? "Synced."
                         : $"No cartography table within {TgmConfig.TableSyncRadius.Value:0.#} m of you " +
-                          "(the Sync Radius setting, measured to the table's edge). tgm_resync merges with " +
+                          "(the Auto Sync Radius setting, measured to the table's edge). tgm_resync merges with " +
                           "the shared map without a table.");
                 }));
 

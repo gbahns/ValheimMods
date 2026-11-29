@@ -39,6 +39,9 @@
   file says the same thing with timestamps and keeps the previous run.
 - The Map Painting section is now called Player Developments, which is what every setting in it
   is about; painting was only how it is drawn.
+- "Sync Radius" is now "Auto Sync Radius", and it and Auto Sync Cooldown sit directly under Auto
+  Sync in a config manager rather than with the other advanced settings. Your value is kept.
+- Auto Sync's description is shorter and points at those two.
 - The three Exchange settings now say which kind of sharing they mean: Player Exchange Radius,
   Player Exchange Cooldown and Player Exchange Shares Exploration. They are about two players
   meeting with their maps out, not about the cartography table.

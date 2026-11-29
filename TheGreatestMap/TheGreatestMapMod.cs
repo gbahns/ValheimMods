@@ -341,6 +341,10 @@ namespace TheGreatestMap
         /// of section must not: in a per-kind section the tuning numbers belong under their own
         /// kind, which is the whole reason those sections exist. Sinking them would gather every
         /// kind's numbers into one heap at the bottom.</para>
+        ///
+        /// <para>One setting at a time is spared by <see cref="KeepInPlace"/>, and such a setting
+        /// counts as plain when working out where the sunk block starts -- otherwise the block
+        /// could begin above it and surround it, which is the arrangement it was spared from.</para>
         /// </summary>
         internal void AdvancedLast(System.Func<string, bool> applies)
         {
@@ -355,10 +359,11 @@ namespace TheGreatestMap
                 try { entry = Config[def]; } catch { continue; }
                 if (entry == null) continue;
 
+                bool stays = _keptInPlace.Contains(def);
                 foreach (var a in Attrs(entry))
                 {
                     if (a.Browsable == false) continue;
-                    if (a.IsAdvanced == true)
+                    if (a.IsAdvanced == true && !stays)
                     {
                         if (!bySection.TryGetValue(def.Section, out var list))
                             bySection[def.Section] = list =
@@ -527,6 +532,36 @@ namespace TheGreatestMap
         /// setting simply appears where it was not meant to and nothing goes wrong until
         /// somebody opens the settings and finds them as crowded as before.</para>
         /// </summary>
+        /// <summary>
+        /// Settings that <see cref="AdvancedLast"/> leaves where they are, as (section, key).
+        /// </summary>
+        private readonly System.Collections.Generic.HashSet<ConfigDefinition> _keptInPlace =
+            new System.Collections.Generic.HashSet<ConfigDefinition>();
+
+        /// <summary>
+        /// Keeps an advanced setting where it was bound instead of sending it to the foot of its
+        /// section: the exception to the rule <see cref="AdvancedLast"/> enforces, for the
+        /// setting that is a dial on the plain one directly above it rather than a separate
+        /// choice. Sunk settings still land below it, so ticking Advanced fills the dial in
+        /// under its switch and puts everything else at the bottom.
+        /// </summary>
+        internal void KeepInPlace(string section, params string[] keys)
+        {
+            foreach (string key in keys)
+            {
+                var def = new ConfigDefinition(section, key);
+                if (!Config.ContainsKey(def))
+                {
+                    Log.LogWarning($"[TheGreatestMap] Nothing called \"{key}\" in [{section}] to keep in place; " +
+                                   "the list has drifted from the settings themselves. The setting is bound and " +
+                                   "works, it will just sort to the bottom of its section with the other " +
+                                   "advanced ones.");
+                    continue;
+                }
+                _keptInPlace.Add(def);
+            }
+        }
+
         internal void SetTier(string section, Tier tier, params string[] keys)
         {
             foreach (string key in keys)

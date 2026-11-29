@@ -1323,13 +1323,20 @@ namespace TheGreatestMap
             // chose. The sync key is deliberately left out of it -- asking for a sync by hand is
             // always allowed, whatever these say.
             AutoSyncTable = mod.BindSynced("Sharing", "Auto Sync", true,
-                "Automatically read and write the cartography table when you are right at it. Silent unless something " +
-                "is actually exchanged: new areas from the table are read, and the table is written (vanilla's 'map saved') " +
-                "only when it lacks areas you have explored. Off, the sync key still works, so this is about what " +
-                "happens by itself rather than about whether you may sync at all.");
-            TableSyncRadius = mod.BindSynced("Sharing", "Sync Radius", 1f,
+                "Automatically read and write the cartography table when near and there are changes. Use advanced " +
+                "settings to customize the radius and cooldown.");
+            // Named for auto-sync though the sync key obeys it too, because auto-sync is what
+            // a player meets it through: walking up to a table is how syncing normally happens,
+            // and the key is best read as asking for that same sync a moment early.
+            //
+            // BindMoved and not BindRenamed, the two being easy to confuse here: BindRenamed
+            // drops the old value on purpose, which is right where a rename carries a change of
+            // meaning, and this one changes nothing but the word in front of it. Same section
+            // either way, so this is a pure rename that keeps what the player set and takes the
+            // old line out of their file.
+            TableSyncRadius = mod.BindMoved("Sharing", "Sharing", "Auto Sync Radius", 1f,
                 "Server only. How close to a cartography table you must stand, in meters from you to its edge, for " +
-                "auto-sync and the sync key.");
+                "auto-sync and the sync key.", synced: true, oldKey: "Sync Radius");
             TableSyncCooldown = mod.BindSynced("Sharing", "Auto Sync Cooldown", 60f,
                 "Seconds between automatic syncs of the same table while you stay in reach. The sync key ignores this, " +
                 "so a player who wants their map up to date right now never has to wait on it.");
@@ -2158,7 +2165,7 @@ namespace TheGreatestMap
             mod.SetTier(GroupSection(Category.Ship), TheGreatestMapMod.Tier.Advanced,
                 "Transport Sweep Seconds", "Transport Movement Seconds");
             mod.SetTier("Sharing", TheGreatestMapMod.Tier.Advanced, "Stop Waiting For A Player After");
-            mod.SetTier("Sharing", TheGreatestMapMod.Tier.Advanced, "Sync Radius", "Auto Sync Cooldown");
+            mod.SetTier("Sharing", TheGreatestMapMod.Tier.Advanced, "Auto Sync Radius", "Auto Sync Cooldown");
             mod.SetTier("Sharing", TheGreatestMapMod.Tier.Advanced,
                 "Player Exchange Radius", "Player Exchange Cooldown");
             mod.SetTier(MarkerRecording, TheGreatestMapMod.Tier.Advanced,
@@ -2205,6 +2212,12 @@ namespace TheGreatestMap
                 "Map Pose", "Map Offset", "Map Rotation", "Map Scale",
                 "Pencil Size", "Pencil Position Tweak", "Pencil Rotation Tweak");
             mod.SetTier(Hands, TheGreatestMapMod.Tier.Advanced, "Map View Fraction", "Pencil Item");
+
+            // The two dials on Auto Sync, kept under it instead of sinking to the foot of
+            // [Sharing]. Its tooltip sends the reader to them, so they have to be where the
+            // reader looks; and neither is a choice on its own -- each is a number belonging to
+            // the switch above it.
+            mod.KeepInPlace("Sharing", "Auto Sync Radius", "Auto Sync Cooldown");
         }
 
         internal static Vector3 ParseVector(string s, Vector3 fallback)
