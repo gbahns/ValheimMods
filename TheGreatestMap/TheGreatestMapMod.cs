@@ -88,7 +88,11 @@ namespace TheGreatestMap
         // is refused too, so a server running a build nobody else has keeps the rest of the crew
         // off it. The same rule means that between publishing a raised floor and deploying the
         // server, nobody can join at all.
-        public const string MinCompatibleVersion = "4.12.0";
+        // 4.18.0 and not 4.12.0: almost every synced setting changed section or key name.
+        // ServerSync matches a setting by section and key, so an older client would be
+        // sent two hundred values under names it does not have, ignore every one of them
+        // and quietly keep its own -- for settings the server is supposed to decide.
+        public const string MinCompatibleVersion = "4.18.0";
 
         internal static TheGreatestMapMod Instance { get; private set; }
         internal static ManualLogSource Log { get; private set; }

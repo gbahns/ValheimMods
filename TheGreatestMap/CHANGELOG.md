@@ -2,6 +2,8 @@
 
 ## 4.18.0 — unreleased
 
+**Everyone needs this version.** Nearly every setting the server decides changed section or key name, and an older client would quietly keep its own value for each of them, so the minimum version is now 4.18.0. Update the server and every client together.
+
 - Every setting about a kind of thing is now in one section, named after the heading that kind
   stands under in the marker list: Markers - Dynamic, Markers - Placed, Markers - Places,
   Markers - Points of Interest, Markers - Resources. They used to be spread across Recording,
@@ -11,8 +13,19 @@
   is "Berries Shown", and the five settings that named a kind without starting with it were
   renamed to match: Portals Marker Style, Portals Pulse Seconds, Portals Stone Icon, Boss Altars
   Custom Markers, Hildir Quests Custom Markers.
-- What was left of Display is split into Map Panel, Map Buttons, Marker List, Marker Labels,
-  Thinning, Crossed Off, Hiding Markers and Player Markers.
+- Everything that is not about one kind is now in one of ten sections named for what it is
+  about: General, Keys, Map In Your Hands, Map Screen, Marker Display, Marker Labels, Marker
+  List, Marker Recording, Player Developments and Sharing. Twenty-four sections became fifteen.
+- Recording and Catalog are one section, Marker Recording: naming the prefabs a kind is made of
+  was only ever a question about what gets recorded.
+- Hiding Markers, Crossed Off, Thinning, Player Markers and what was left of Display are one
+  section, Marker Display. They all answered the same question: why is this marker showing.
+- Map Panel and Map Buttons are one section, Map Screen. Cartography Table and Server are part
+  of Sharing. Visuals, which named nothing, is now Map In Your Hands.
+- Colors is gone and every color moved to the thing it colors: the building and ground colors to
+  Player Developments, the portal colors to Markers - Dynamic, the player highlight to Marker
+  Display. The three portal colors are renamed Portals Marker Color, Portals Stone Marker Color
+  and Portals Pulse Color, to match the other Portals settings beside them.
 - Tuning numbers now sit behind a config manager's Advanced checkbox, and the prefab-id lists are
   not listed at all. Both still work and are still in the config file.
 - Your settings are carried across every move, so nothing you had set changes.

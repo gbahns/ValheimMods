@@ -672,7 +672,7 @@ listing prints.
 Markers say *what is here*. They cannot say how big it is, or what runs between. So player
 building and paved roads are colored into the map instead — wooden building the light warm brown
 of the game's wood pieces, stone gray, iron slate, black marble near-black, paved road its own
-pale shade, each configurable under `[Colors]`. Dirt paths, roads and fields are drawn in
+pale shade, each configurable under `[Player Developments]`. Dirt paths, roads and fields are drawn in
 shades that wander from place to place, so ground reads as ground rather than as a sticker laid
 over the map; `Varied Ground Shades` sets how far they wander, or 0 for the flat color.
 
@@ -733,7 +733,7 @@ allowed, whether the map must be out to record or to edit, whether placed marker
 whether the cartography table carries player markers, whether mined-out copper and silver and
 searched structures are crossed off, how near and how often two players' maps merge (the exchange
 radius and cooldown), whether comparing maps shares explored ground, everything under
-`[Cartography Table]`, and the three that rewrite markers other people wrote (the label rules
+`[Sharing]`, and the three that rewrite markers other people wrote (the label rules
 applied on sync, the dungeon icon repair, and forgetting crops on tilled ground). These are rules
 of the shared map: crossing a deposit off puts a line through it on everybody's map, so it should
 not be decided by whoever happened to swing the pick.
@@ -776,9 +776,25 @@ Kinds are alphabetical, and every key begins with the name of its kind -- `Ore R
 `Ore Shown`, `Ore On Minimap`, `Ore Marker Size`, and so on down to `Ore Prefabs` and `Ore Icon`.
 Searching the file for one kind finds everything about it. Not every kind has every setting:
 nothing records what the game marks for you or what you place by hand, so those have no recording
-settings to show. Everything else is grouped by what it affects: `[Map Panel]`, `[Map Buttons]`,
-`[Marker List]`, `[Marker Labels]`, `[Thinning]`, `[Crossed Off]`, `[Hiding Markers]`,
-`[Player Markers]`.
+settings to show.
+
+Everything else is one of ten sections, each named for what it is about:
+
+| Section | What is in it |
+|---|---|
+| `[General]` | Whether the mod runs at all, and whether it talks to you |
+| `[Keys]` | The four keyboard shortcuts |
+| `[Map In Your Hands]` | The parchment and pencil you hold: pose, offset, rotation, scale |
+| `[Map Screen]` | The map window and the two buttons this mod puts on it |
+| `[Marker Display]` | Whether a marker is drawn at all: master switches, hiding, crossing off, thinning, players |
+| `[Marker Labels]` | What a marker says, on the map and under the pointer |
+| `[Marker List]` | The marker list panel: what it shows, how it sorts, where it sits |
+| `[Marker Recording]` | What gets written down, and which prefabs each kind is made of |
+| `[Player Developments]` | Buildings, roads, paths, fields and earthworks colored into the map |
+| `[Sharing]` | How maps meet: the cartography table, and two players standing together |
+
+Names sort into families, so related sections sit next to each other in the file and in a config
+manager: two `Map `, four `Marker `, then the five `Markers - ` kind groups.
 
 In a config manager, the numbers that tune a setting sit behind the Advanced checkbox, and the
 prefab-id lists are not shown at all. Hidden is not off: they work exactly as before and are
@@ -794,10 +810,10 @@ copied one between profiles, the old lines are read once and then tidied away.
 - Boss, Hildir and memorial pins still share through the cartography table exactly as in vanilla.
 - Server admins: some hosts' panel "stop" kills the server without a world save. On the server, a file
   named `save-now` in `BepInEx/config/TheGreatestMap/` makes the game save the world and all player
-  profiles at once (create it over the host's file API before stopping). The `[Server]` section holds
-  how far behind a player may fall before the server stops holding erased markers open for them; the
-  ship and cart sweep interval sits with the other dynamic-marker settings under
-  `[Markers - Dynamic]`. Both are read on the server alone.
+  profiles at once (create it over the host's file API before stopping). `[Sharing]` holds how far
+  behind a player may fall before the server stops holding erased markers open for them; the ship
+  and cart sweep interval sits with the other dynamic-marker settings under `[Markers - Dynamic]`.
+  Both are read on the server alone.
 - Pings work as always and never need the map out.
 - The parchment shows the real world map around you; its position in the hand may need a tweak
   in the Visuals section for your taste.
