@@ -1768,6 +1768,18 @@ namespace TheGreatestMap
                 "as the game drew it. It is drawn at the map's own resolution of about twelve meters to a pixel, " +
                 "so a path comes out wider and softer than it is; sharpening that is the part still being worked " +
                 "on.");
+            PaintSpread = mod.BindRetuned(Painting, "Paint Spread", 1, 0,
+                "How many map pixels around each painted one are painted too. A map pixel is about ten meters, which " +
+                "is already wider than most of what is drawn on it, so each step up this multiplies what you see: 1 " +
+                "makes every painted pixel a three by three block, about thirty meters across, and a four meter road " +
+                "comes out as a thirty meter band with soft edges. 0 draws what is really there and nothing more, " +
+                "which is the default; raise it only if you are reading the map at arm's length and want small " +
+                "things to shout.");
+            PaintOverWater = mod.BindLocal(Painting, "Paint Over Water", true,
+                "Draw building and road that stand over water -- docks, bridges, a longhouse on stilts. The game " +
+                "decides where the sea is from the map's heights rather than its colors, so these have to be lifted " +
+                "a meter above the water line to be seen at all; that is a liberty with the map, and off leaves the " +
+                "water alone and loses them.");
             // Dark again, and this is the third value rather than a return to the first. The
             // original #704F2E was abandoned for reading as swamp, and that is a warning about
             // muted browns rather than about dark ones: the map's terrain is all low saturation,
@@ -1812,18 +1824,6 @@ namespace TheGreatestMap
                 "The color cultivated ground is drawn in. A dark brown, the color of turned earth. Both paving and " +
                 "dirt path win over it, so a track across a field reads as a track."),
                 Colors.FromHex("#615430"), Colors.FromHex("#4A3520"));
-            PaintSpread = mod.BindRetuned(Painting, "Paint Spread", 1, 0,
-                "How many map pixels around each painted one are painted too. A map pixel is about ten meters, which " +
-                "is already wider than most of what is drawn on it, so each step up this multiplies what you see: 1 " +
-                "makes every painted pixel a three by three block, about thirty meters across, and a four meter road " +
-                "comes out as a thirty meter band with soft edges. 0 draws what is really there and nothing more, " +
-                "which is the default; raise it only if you are reading the map at arm's length and want small " +
-                "things to shout.");
-            PaintOverWater = mod.BindLocal(Painting, "Paint Over Water", true,
-                "Draw building and road that stand over water -- docks, bridges, a longhouse on stilts. The game " +
-                "decides where the sea is from the map's heights rather than its colors, so these have to be lifted " +
-                "a meter above the water line to be seen at all; that is a liberty with the map, and off leaves the " +
-                "water alone and loses them.");
 
             ShowMapInHands = mod.BindLocal(Hands, "Show Map In Hands", true,
                 "Show a parchment map in the left hand and a pencil in the right while the pocket map is out (visible to other players too).");
