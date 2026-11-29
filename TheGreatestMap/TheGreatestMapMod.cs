@@ -326,6 +326,70 @@ namespace TheGreatestMap
             return found;
         }
 
+        /// <summary>
+        /// Sends every advanced setting of a section to the bottom of it, keeping the order they
+        /// are in, so that ticking Advanced in a config manager adds a block underneath what was
+        /// already there instead of shuffling new rows in among it. Hidden settings are not
+        /// touched: a manager never draws one, so where it sorts is nobody's question.
+        ///
+        /// <para>This moves nothing in the config file, which has no idea what advanced means
+        /// and keeps each setting beside the one it belongs to -- an offset under its button.
+        /// The two orders say different things on purpose: the file groups by subject, the
+        /// manager by how often you would want to see it.</para>
+        ///
+        /// <para><paramref name="applies"/> decides which sections take part, because one kind
+        /// of section must not: in a per-kind section the tuning numbers belong under their own
+        /// kind, which is the whole reason those sections exist. Sinking them would gather every
+        /// kind's numbers into one heap at the bottom.</para>
+        /// </summary>
+        internal void AdvancedLast(System.Func<string, bool> applies)
+        {
+            var bySection = new System.Collections.Generic.Dictionary<
+                string, System.Collections.Generic.List<ConfigurationManagerAttributes>>();
+            var lowestPlain = new System.Collections.Generic.Dictionary<string, int>();
+
+            foreach (var def in new System.Collections.Generic.List<ConfigDefinition>(Config.Keys))
+            {
+                if (!applies(def.Section)) continue;
+                ConfigEntryBase entry;
+                try { entry = Config[def]; } catch { continue; }
+                if (entry == null) continue;
+
+                foreach (var a in Attrs(entry))
+                {
+                    if (a.Browsable == false) continue;
+                    if (a.IsAdvanced == true)
+                    {
+                        if (!bySection.TryGetValue(def.Section, out var list))
+                            bySection[def.Section] = list =
+                                new System.Collections.Generic.List<ConfigurationManagerAttributes>();
+                        list.Add(a);
+                    }
+                    else if (a.Order.HasValue)
+                    {
+                        int got = a.Order.Value;
+                        if (!lowestPlain.TryGetValue(def.Section, out int least) || got < least)
+                            lowestPlain[def.Section] = got;
+                    }
+                }
+            }
+
+            int sunk = 0;
+            foreach (var pair in bySection)
+            {
+                // Nothing plain to sit under means the section is advanced all the way down,
+                // and its order is already whatever it was.
+                if (!lowestPlain.TryGetValue(pair.Key, out int floor)) continue;
+                // Highest first is the order a manager draws them in, so sorting that way here
+                // keeps them among themselves exactly as they were.
+                pair.Value.Sort((x, y) => (y.Order ?? 0).CompareTo(x.Order ?? 0));
+                int next = floor - 1;
+                foreach (var a in pair.Value) { a.Order = next--; sunk++; }
+            }
+            if (sunk > 0)
+                Log.LogDebug($"[TheGreatestMap] {sunk} advanced setting(s) sent to the bottom of their section.");
+        }
+
         /// <summary>Counts down, so that the first setting bound is the first one shown.</summary>
         private int _order = 100000;
 

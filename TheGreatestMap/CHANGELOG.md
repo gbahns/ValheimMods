@@ -28,6 +28,11 @@
   and Portals Pulse Color, to match the other Portals settings beside them.
 - Tuning numbers now sit behind a config manager's Advanced checkbox, and the prefab-id lists are
   not listed at all. Both still work and are still in the config file.
+- Settings are ordered by weight within a section: the switch everything else depends on comes
+  first, and in a config manager the advanced ones are gathered at the foot of their section
+  instead of appearing among the rest when you tick the box. Per-kind sections keep a kind's
+  tuning under its own kind.
+- "Server Shares Player Developments" and "Show Player Developments" no longer say EXPERIMENTAL.
 - Your settings are carried across every move, so nothing you had set changes.
 - General now reads Mod Enabled, Lock Configuration, Show Messages, in that order.
 - Removed "Echo Log To Console", which repeated this mod's log lines in the dev console. The log

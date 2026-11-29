@@ -1003,6 +1003,21 @@ namespace TheGreatestMap
                 "rows under Places, with Hidden Landmarks for the switches.");
             VanillaPinNames.SettingChanged += (_, __) => KindMenu.Relayout();
 
+            // The lists of ids that take markers back off the map, under the two switches that
+            // decide whether anything is drawn at all. Importance first: the master switch is
+            // what somebody opening this section is most likely to have come for.
+            ShowAllMarkers = mod.BindLocal(MarkerDisplay, "Show Markers", true,
+                "Draw this mod's markers on your map at all. Off hides every one of them, whatever the per-kind switches " +
+                "say, including markers that have no kind; they stay on your map and keep syncing. This is what the " +
+                "map-pin button on the map screen toggles.");
+            ShowAllMarkers.SettingChanged += (_, __) => ClientPins.Restyle();
+            ShowManualFromOthers = mod.BindLocal(MarkerDisplay, "Show Manual Markers From Others", true,
+                "Draw the markers other players placed by hand. Off hides them on the large map and the minimap " +
+                "alike; they stay on your map and keep syncing, so this is the one to reach for when the markers are " +
+                "already there -- and it can be switched back without having to meet anybody again. Your own placed " +
+                "markers are unaffected, and so are the markers this mod recorded. Searching for something still " +
+                "finds them, as it does for everything else hidden by a switch.");
+            ShowManualFromOthers.SettingChanged += (_, __) => ClientPins.Restyle();
             HiddenLandmarks = mod.BindMoved("Display", MarkerDisplay, "Hidden Landmarks", "",
                 "Comma-separated kinds of the game's own landmark pins not drawn on your map: Center (the middle of " +
                 "the world), Boss (the altars), Trader (Haldor, Hildir, the Bog Witch), Hildir (the three places she " +
@@ -1135,18 +1150,6 @@ namespace TheGreatestMap
                 "Move the whole row of map buttons up or down, in pixels: negative down, positive up. The row sits in " +
                 "the map's top-right corner and the biome name is moved down to sit under it, so it follows the row.");
 
-            ShowAllMarkers = mod.BindLocal(MarkerDisplay, "Show Markers", true,
-                "Draw this mod's markers on your map at all. Off hides every one of them, whatever the per-kind switches " +
-                "say, including markers that have no kind; they stay on your map and keep syncing. This is what the " +
-                "map-pin button on the map screen toggles.");
-            ShowAllMarkers.SettingChanged += (_, __) => ClientPins.Restyle();
-            ShowManualFromOthers = mod.BindLocal(MarkerDisplay, "Show Manual Markers From Others", true,
-                "Draw the markers other players placed by hand. Off hides them on the large map and the minimap " +
-                "alike; they stay on your map and keep syncing, so this is the one to reach for when the markers are " +
-                "already there -- and it can be switched back without having to meet anybody again. Your own placed " +
-                "markers are unaffected, and so are the markers this mod recorded. Searching for something still " +
-                "finds them, as it does for everything else hidden by a switch.");
-            ShowManualFromOthers.SettingChanged += (_, __) => ClientPins.Restyle();
             ClipMinimapMarkers = mod.BindMoved("Display", MapScreen, "Clip Minimap Markers", true,
                 "Hide any marker that falls outside the minimap's circle, whichever mod drew it. Only applies when " +
                 "something has made the minimap round, such as the Round Minimap mod: the game still decides what to " +
@@ -1687,12 +1690,18 @@ namespace TheGreatestMap
             // the world and whether every client samples the ground it walks over. The colors and
             // how boldly it is drawn are nobody's business but the player looking at the map.
             PaintEnabled = mod.BindRenamed(Painting, "Player Structures Enabled", "Server Shares Player Developments", false,
-                "EXPERIMENTAL, off by default. The master switch. On, the server works out where players have " +
+                "Server only. The master switch, off by default. On, the server works out where players have " +
                 "built, paved, hoed and farmed across the whole world and sends it to everybody, to be colored " +
                 "into their maps. Off, none of it runs and any map already painted goes back to the way the game " +
                 "drew it. Players each need Show Player Developments as well, which is also off by default, so " +
                 "turning this on does not redraw anybody's map until they ask for it. The settings below only " +
                 "matter once this is on.", true);
+            ShowMapPaint = mod.BindRenamed(Painting, "Show Map Painting", "Show Player Developments", false,
+                "Off by default. Color what the server shares into your own map -- large map, " +
+                "minimap and the parchment alike, with fog and zoom handled for free. Off leaves the map exactly " +
+                "as the game drew it. It is drawn at the map's own resolution of about twelve meters to a pixel, " +
+                "so a path comes out wider and softer than it is; sharpening that is the part still being worked " +
+                "on.");
             PaintBuildings = mod.BindSynced(Painting, "Paint Player Buildings", true,
                 "Server only. Color the ground players have built on into the map itself, wood in one color and " +
                 "stone in another, rather than putting a marker on it. A base is not a point and a marker cannot say " +
@@ -1762,12 +1771,6 @@ namespace TheGreatestMap
                 "hilltop came out as buildings in the middle of nowhere. A cell is drawn when this many pieces stand " +
                 "within twelve meters of it, so a hut counts and a torch does not. Counted over a distance rather " +
                 "than over cells, so Paint Detail Meters can change without retuning it. 1 draws everything.");
-            ShowMapPaint = mod.BindRenamed(Painting, "Show Map Painting", "Show Player Developments", false,
-                "EXPERIMENTAL, off by default. Color what the server shares into your own map -- large map, " +
-                "minimap and the parchment alike, with fog and zoom handled for free. Off leaves the map exactly " +
-                "as the game drew it. It is drawn at the map's own resolution of about twelve meters to a pixel, " +
-                "so a path comes out wider and softer than it is; sharpening that is the part still being worked " +
-                "on.");
             PaintSpread = mod.BindRetuned(Painting, "Paint Spread", 1, 0,
                 "How many map pixels around each painted one are painted too. A map pixel is about ten meters, which " +
                 "is already wider than most of what is drawn on it, so each step up this multiplies what you see: 1 " +
@@ -1843,6 +1846,11 @@ namespace TheGreatestMap
 
             Rank(mod);
             Sweep(mod);
+
+            // Last, because it reads the tiers the table above has just set. The per-kind
+            // sections are left out of it: there, a kind's tuning numbers belong under their own
+            // kind rather than in a heap of everybody's numbers at the foot of the section.
+            mod.AdvancedLast(section => !section.StartsWith("Markers - ", System.StringComparison.Ordinal));
             mod.SaidTheMoves();
         }
 
