@@ -1308,13 +1308,24 @@ namespace TheGreatestMap
             RequireMapOutToRecord = mod.BindSynced("Sharing", "Require Map Out To Record", true,
                 "Automatic recording of found things only happens while the pocket map is out. Turn off to record " +
                 "found things whenever you are within the record radius, map or no map.");
-            TableCarriesPins = mod.BindSynced("Sharing", "Table Carries Player Markers", false,
-                "Vanilla's own pin sharing, off by default. Your maps still merge at a cartography table either " +
-                "way -- this is only about the five standard pins you place by hand, which vanilla copies in and out " +
-                "of tables and which otherwise pile up a fresh copy on every visit. Off, they stay on your own map " +
-                "and stale ones imported from a table before are swept away. Boss, Hildir and memorial pins share " +
-                "through the table as in vanilla regardless. Turning it on also sends the markers this mod recorded " +
-                "with one of those standard icons, so expect a plain copy of some of them beside the real one.");
+            // "Vanilla Pins" and not "Player Markers", which it was called until it stopped
+            // being true: this mod lets a player place markers of any of its own kinds by hand,
+            // and not one of them is affected here. What is affected is vanilla's five, which
+            // the mod already names Vanilla Pins over in Marker Labels.
+            //
+            // The old tooltip's last sentence promised a plain copy of recorded markers beside
+            // the real one, which was so while a "pin:" icon key borrowed vanilla's pin type
+            // along with its picture. IconRegistry.TypeFor gives every marker a number of this
+            // mod's own now, so the write guard holds all of them back whichever way this is
+            // set, and the warning was describing a bug that is fixed.
+            TableCarriesPins = mod.BindMoved("Sharing", "Sharing", "Table Carries Vanilla Pins", false,
+                "Vanilla's own pin sharing, off by default: whether the five pins vanilla lets you place by hand " +
+                "are written to a cartography table and read back out of one. Your maps still merge at a table " +
+                "either way -- this is about pins, not explored ground. This mod's own markers never go to a " +
+                "table, because a player without the mod cannot draw them, and boss, Hildir and memorial pins " +
+                "travel as in vanilla regardless. Off, pins already taken in from somebody else's table are swept " +
+                "off your map as well; the ones you placed yourself are left alone.",
+                synced: true, oldKey: "Table Carries Player Markers");
 
             // All three are the server's. A table visit is not a local act: its last step is a
             // merge of your map with the shared map on the server, so how readily you touch a

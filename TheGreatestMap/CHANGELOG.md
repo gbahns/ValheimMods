@@ -39,6 +39,9 @@
   file says the same thing with timestamps and keeps the previous run.
 - The Map Painting section is now called Player Developments, which is what every setting in it
   is about; painting was only how it is drawn.
+- "Table Carries Player Markers" is now "Table Carries Vanilla Pins", which is what it has always
+  decided: markers you place by hand in one of this mod's own kinds are not affected by it and
+  never go to a table. Your value is kept.
 - "Sync Radius" is now "Auto Sync Radius", and it and Auto Sync Cooldown sit directly under Auto
   Sync in a config manager rather than with the other advanced settings. Your value is kept.
 - Auto Sync's description is shorter and points at those two.
