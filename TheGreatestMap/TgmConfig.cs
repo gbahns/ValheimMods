@@ -961,22 +961,22 @@ namespace TheGreatestMap
                 "again, so removing one is a repair for a marker that is wrong rather than an everyday action. Hiding is " +
                 "what you want for markers you simply do not care to see. A marker somebody placed by hand is not covered: " +
                 "whoever placed it can always take it back, and this switch decides whether anyone else may.");
-            ExchangeRadius = mod.BindSynced("Sharing", "Exchange Radius", 5f,
-                "Distance in meters within which two players who both have their maps out compare and merge their maps. " +
-                "The server's, because only one of the two decides: whoever reaches out uses their own radius and the " +
-                "other player's machine does half the work, so a wide setting starts an exchange on somebody from across " +
-                "the camp, for a meeting they would never have called a meeting.");
-            ExchangeCooldown = mod.BindSynced("Sharing", "Exchange Cooldown", 60f,
-                "Seconds before the same two players compare maps again. The server's for the same reason as the radius: " +
-                "the player reaching out sets it, and comparing explored ground costs a few hundred milliseconds on the " +
-                "main thread of both machines. A short cooldown spends that over and over on somebody who did not choose " +
-                "it, and on a moving ship a stutter that long is enough to put them through the deck.");
-            ExchangeExploration = mod.BindSynced("Sharing", "Exchange Exploration", true,
-                "When comparing maps with another player, also share explored areas (the fog of war), as a cartography " +
-                "table does. The server's, because it only governs what you send: taking the other player's ground in is " +
-                "not gated on it at all, so switching it off leaves you receiving everything and giving nothing back. " +
-                "That is a rule about what sharing means on this server rather than a preference, and it is not one " +
-                "player's to make.");
+            ExchangeRadius = mod.BindRenamed("Sharing", "Exchange Radius", "Player Exchange Radius", 5f,
+                "Server only. Distance in meters within which two players who both have their maps out compare and " +
+                "merge their maps. Only one of the two decides -- whoever reaches out uses their own radius -- so a " +
+                "wide setting starts an exchange on somebody across the camp who never called a meeting.",
+                synced: true);
+            ExchangeCooldown = mod.BindRenamed("Sharing", "Exchange Cooldown", "Player Exchange Cooldown", 60f,
+                "Server only. Seconds before the same two players compare maps again. Comparing explored ground costs " +
+                "a few hundred milliseconds on the main thread of both machines, and the player reaching out sets the " +
+                "pace -- on a moving ship a stutter that long is enough to put somebody through the deck.",
+                synced: true);
+            ExchangeExploration = mod.BindRenamed("Sharing", "Exchange Exploration",
+                "Player Exchange Shares Exploration", true,
+                "Server only. When two players meet with their maps out, share explored ground (the fog of war) as " +
+                "well as markers, the way a cartography table does. It governs only what you send -- taking the other " +
+                "player's ground in is never gated -- so off means you receive everything and give nothing back.",
+                synced: true);
             CrossOffMinedDownTo = mod.BindLocalRange("Recording", "Cross Off Deposits Mined Down To", 25, 0, 100,
                 "Write a deposit's marker crossed off when this much or less of it is left, as a percentage of the " +
                 "pieces it is made of. The game keeps a health for every piece of a vein, so a deposit somebody has " +
@@ -1325,9 +1325,8 @@ namespace TheGreatestMap
                 "only when it lacks areas you have explored. Off, the sync key still works, so this is about what " +
                 "happens by itself rather than about whether you may sync at all.");
             TableSyncRadius = mod.BindSynced("Cartography Table", "Sync Radius", 1f,
-                "How close to a cartography table you must stand (meters from you to its edge) for auto-sync and the " +
-                "sync key. The server's, because the far end of every sync is the server merging your map into the " +
-                "shared one.");
+                "Server only. How close to a cartography table you must stand, in meters from you to its edge, for " +
+                "auto-sync and the sync key.");
             TableSyncCooldown = mod.BindSynced("Cartography Table", "Auto Sync Cooldown", 60f,
                 "Seconds between automatic syncs of the same table while you stay in reach. The sync key ignores this, " +
                 "so a player who wants their map up to date right now never has to wait on it.");
@@ -1560,14 +1559,11 @@ namespace TheGreatestMap
                 "real sunken crypt keeps it. Runs when your map loads and after each merge, which also catches markers " +
                 "arriving from players still on an older version. The console command tgm_reicon does the same on demand.");
             ForgetTilledCrops = mod.BindSynced("Recording", "Forget Crops On Tilled Ground", true,
-                "Erase markers for plants growing on ground somebody tilled, as you come across them. Maps written " +
-                "before this mod knew the difference carry a marker for every crop in a farm -- dozens of them on one " +
-                "field -- and they are not discoveries. There is no sweep of the whole world because whether ground " +
-                "is tilled can only be read where terrain is loaded, so a farm clears itself the next time anyone " +
-                "walks across it. The server's, because the erasing is for everyone and its three neighbors here -- " +
-                "folding duplicates, the label rules and the dungeon icon repair -- are already the server's for that same " +
-                "reason. Your own \"Record Plants In Your Base\" still holds the sweep off your client, for anyone who " +
-                "wants their garden on the map.");
+                "Server only. Erase markers for plants growing on ground somebody tilled, as you come across them. " +
+                "Maps written before this mod knew the difference carry a marker for every crop in a farm -- dozens " +
+                "on one field -- and they are not discoveries. Whether ground is tilled can only be read where " +
+                "terrain is loaded, so there is no world sweep: a farm clears itself the next time anyone walks " +
+                "across it. Your own \"Record Plants In Your Base\" still holds it off your client.");
 
             RecordInBase = mod.BindLocal("Recording", "Record Plants In Your Base", false,
                 "Write down berries, mushrooms, herbs, seeds and plants growing on ground you have tilled, or standing " +
@@ -1704,11 +1700,10 @@ namespace TheGreatestMap
                 "turning this on does not redraw anybody's map until they ask for it. The settings below only " +
                 "matter once this is on.", true);
             PaintBuildings = mod.BindSynced(Painting, "Paint Player Buildings", true,
-                "Color the ground players have built on into the map itself, wood in one color and stone in another, " +
-                "rather than putting a marker on it. A base is not a point and a marker cannot say how big it is. " +
-                "The server sweeps the world for pieces a player raised -- the ruins and camps the world generated " +
-                "are not touched, since only a player's piece carries a builder -- and tells everyone, so this is " +
-                "the server's to switch on: off, it does not do the work and nobody sees it.");
+                "Server only. Color the ground players have built on into the map itself, wood in one color and " +
+                "stone in another, rather than putting a marker on it. A base is not a point and a marker cannot say " +
+                "how big it is. The server sweeps for pieces a player raised -- the ruins and camps the world " +
+                "generated are not touched, since only a player's piece carries a builder.");
             PaintRoads = mod.BindSynced(Painting, "Paint Paved Roads", true,
                 "Server only. Color paved ground into the map, so the roads players have laid show up as roads. Read " +
                 "from the world's own record of every patch of ground anybody has shaped, so a road is on the map " +
@@ -2083,7 +2078,8 @@ namespace TheGreatestMap
                 "Transport Sweep Seconds", "Transport Movement Seconds");
             mod.SetTier("Server", TheGreatestMapMod.Tier.Advanced, "Stop Waiting For A Player After");
             mod.SetTier("Cartography Table", TheGreatestMapMod.Tier.Advanced, "Sync Radius", "Auto Sync Cooldown");
-            mod.SetTier("Sharing", TheGreatestMapMod.Tier.Advanced, "Exchange Radius", "Exchange Cooldown");
+            mod.SetTier("Sharing", TheGreatestMapMod.Tier.Advanced,
+                "Player Exchange Radius", "Player Exchange Cooldown");
             mod.SetTier("Recording", TheGreatestMapMod.Tier.Advanced,
                 "Record Range", "Record Dwell", "Under Attack Seconds", "Found Memory Minutes", "Look Dwell",
                 // The threshold stays beside the three rules it belongs with, which are synced

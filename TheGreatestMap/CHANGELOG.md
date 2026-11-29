@@ -21,6 +21,9 @@
   file says the same thing with timestamps and keeps the previous run.
 - The Map Painting section is now called Player Developments, which is what every setting in it
   is about; painting was only how it is drawn.
+- The three Exchange settings now say which kind of sharing they mean: Player Exchange Radius,
+  Player Exchange Cooldown and Player Exchange Shares Exploration. They are about two players
+  meeting with their maps out, not about the cartography table.
 - Removed "Server Autosave Minutes", which saved the world on a timer on top of vanilla's own
   autosave. Vanilla already does this and a host that needs more has its own setting for it. The
   save-now file, which makes a server save at once, is unchanged.
