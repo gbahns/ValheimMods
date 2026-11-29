@@ -687,7 +687,7 @@ steps the recording grid leaves behind, so a wall looks like a wall rather than 
 squares. Large map only, and only when you are zoomed in far enough for the line to be a line.
 Turn it off to see the plain coloring underneath.
 
-**`Server Shares Player Developments`** lives under `[Player Developments]` and is the server's; until it is on
+**`Server Shares Player Developments`** lives under `[Player-Built Structures]` and is the server's; until it is on
 nothing here happens at all — no sweeping, no terrain records read, nothing sent, and any map
 already painted goes back to the way the game drew it. **`Show Player Developments`** is each player's
 own and is off by default as well, so a server that turns painting on does not redraw anyone's
