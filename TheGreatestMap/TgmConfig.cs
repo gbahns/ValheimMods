@@ -1686,11 +1686,9 @@ namespace TheGreatestMap
                 "bandwidth.", synced: true);
 
             StopWaitingAfter = mod.BindMoved("Sharing", "Server", "Stop Waiting For A Player After", 5000,
-                "Server only. How far behind a player may fall, counted in changes to the shared map, before the " +
-                "server stops holding erased markers open for them. An erasure exists only to stop an older copy of " +
-                "the map putting a deleted marker back, and one person who stops playing would otherwise pin every " +
-                "later erasure forever. Counted in changes rather than days because what matters is how much the map " +
-                "moved while they were away. For five people exploring, 5000 is about two months of ordinary play.",
+                "Server only. How far behind a player may fall, in changes to the shared map, before the server " +
+                "stops holding erased markers open for them. Without a cutoff, one player who quits pins every " +
+                "later erasure forever. For five people exploring, 5000 is about two months of play.",
                 synced: true);
 
             // ── what players have made, colored into the map ───────────────────────
