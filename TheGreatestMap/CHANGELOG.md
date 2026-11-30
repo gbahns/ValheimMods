@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.18.1 — unreleased
+## 4.18.1 — 2026-11-29
 
 - The stall warning no longer fires while a world is loading. Valheim loads a world in one
   unbroken frame, which looked from inside the mod like the game freezing, so every server start
