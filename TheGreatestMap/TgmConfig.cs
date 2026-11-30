@@ -1863,6 +1863,14 @@ namespace TheGreatestMap
             // kind rather than in a heap of everybody's numbers at the foot of the section.
             mod.AdvancedLast(section => !section.StartsWith("Markers - ", System.StringComparison.Ordinal));
             mod.SaidTheMoves();
+
+            // Write the file, because nothing else is going to. BepInEx saves after each Bind,
+            // so the fold and the carries reach the disk on their own -- but Sweep runs after
+            // the last of them, and a line it drops is dropped only from the table in memory.
+            // Without this the forgotten lines stay in the file, are read back as orphans at
+            // the next launch, are forgotten again, and are reported tidied every time while
+            // never actually going: fourteen of them in a real config file, every launch.
+            mod.Config.Save();
         }
 
         /// <summary>
@@ -2121,6 +2129,37 @@ namespace TheGreatestMap
                        // Renamed, too long ago to be worth carrying a value across.
                        "Flash Crossed Off Markers", "Portal Markers Look Like");
             mod.Forget("Icons", "Sightings");
+
+            // Found by running a real config file older than 4.14 through this version. Every
+            // one of these was already dead on 4.17.2 -- nothing has bound them for releases --
+            // but nothing swept them either, so they have been riding along in the file being
+            // read, and occasionally edited, by people who had no way to know they did nothing.
+            //
+            // Dropped rather than carried, deliberately. A value this old is not the player's
+            // current intent: "Camps" became "Enemy Bases" several releases ago and the kind's
+            // default prefab list has been rewritten since, so reviving the old line would put
+            // a stale catalog over a better one. Forget only ever touches a line nothing has
+            // claimed, so naming a key here that some version does still bind costs nothing.
+            mod.Forget("Catalog", "Camps");
+            mod.Forget("Icons", "Camps");
+            mod.Forget("Display", "Show Camps",
+                       // Retired in 4.1.0; see the note beside the portal colors above.
+                       "Map All Portals");
+            // Became "Enemy Bases".
+            mod.Forget("Recording", "Record Camps", "Camps Marker Spacing", "Camps Label Spacing",
+                       "Camps Look Distance", "Camps Marker Size", "Camps On Minimap");
+            // Portals stopped being recorded: every one is drawn from the server's live list,
+            // so there is nothing for a spacing or a look distance to apply to. The live
+            // [Markers - Dynamic] settings of the same name are a different thing and stay.
+            mod.Forget("Recording", "Record Portals", "Portals Marker Spacing", "Portals Label Spacing",
+                       "Portals Look Distance", "Portals Marker Size", "Portals On Minimap");
+            // Traders are marked by the game itself, which 4.15.0 recognized for the size and
+            // the minimap switch above without noticing these four said the same thing.
+            mod.Forget("Recording", "Record Traders", "Traders Marker Spacing",
+                       "Traders Label Spacing", "Traders Look Distance");
+            // One switch for a question the marker identity rule answered: a marker placed by
+            // hand is shared because of what it is, not because of a setting.
+            mod.Forget("Sharing", "Share Placed Markers");
             // Renamed Least Pieces To Draw before 4.17, and left behind: a released config file
             // holds both, the live one and this. Named in [Player Developments] because the
             // fold has moved it out of [Map Painting] by the time Sweep runs.
