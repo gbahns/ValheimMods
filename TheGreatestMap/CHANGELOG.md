@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.18.1 — unreleased
+
+- The stall warning no longer fires while a world is loading. Valheim loads a world in one
+  unbroken frame, which looked from inside the mod like the game freezing, so every server start
+  announced a twenty-second stall that was not one. Loading time is now reported plainly instead,
+  and real stalls are watched for once the game is keeping up.
+- Swept four more dead settings a long-running config file still held: Drake Nests, which became
+  Nests, and Kind Buttons On Map.
+
 ## 4.18.0 — 2026-11-29
 
 **Everyone needs this version.** Nearly every setting the server decides changed section or key name, and an older client would quietly keep its own value for each of them, so the minimum version is now 4.18.0. Update the server and every client together.

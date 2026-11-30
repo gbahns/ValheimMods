@@ -2160,6 +2160,12 @@ namespace TheGreatestMap
             // One switch for a question the marker identity rule answered: a marker placed by
             // hand is shared because of what it is, not because of a setting.
             mod.Forget("Sharing", "Share Placed Markers");
+            // Became "Nests". Found on the live server after 4.18.0 went out: neither config
+            // file this was tested against happened to hold them, which is the argument for
+            // reading a third one rather than trusting two.
+            mod.Forget("Catalog", "Drake Nests");
+            mod.Forget("Icons", "Drake Nests");
+            mod.Forget("Display", "Show Drake Nests", "Kind Buttons On Map");
             // Renamed Least Pieces To Draw before 4.17, and left behind: a released config file
             // holds both, the live one and this. Named in [Player Developments] because the
             // fold has moved it out of [Map Painting] by the time Sweep runs.
