@@ -1660,22 +1660,34 @@ namespace TheGreatestMap
                 "these gone while keeping the rest.");
             ShowPortalLabels.SettingChanged += (_, __) => Portals.Redraw();
 
-            ShowTransportLabels = mod.BindMoved("Display", GroupSection(Category.Ship), "Show Transport Labels", false,
-                "Write the name of each ship and cart beside its pin on the large map. Off by default: a harbor of six " +
-                "ships writes six names across the coast, the icon already says what is there, and hovering a pin names it.");
+            // All three carry from [Dynamic Markers] and not from where they first lived,
+            // which is where 4.17.2 left them: each had already moved once, and naming the
+            // older section here would look for a line that release rewrote years ago. The
+            // chained CarryOver is the older section, for a file old enough to still hold it --
+            // "Sharing" rather than "Server" for the two below, because the fold at the top of
+            // Bind has renamed every [Server] line but one before any of this runs.
+            ShowTransportLabels = mod.CarryOver(
+                mod.BindMoved(WasDynamic, GroupSection(Category.Ship), "Show Transport Labels", false,
+                    "Write the name of each ship and cart beside its pin on the large map. Off by default: a harbor of six " +
+                    "ships writes six names across the coast, the icon already says what is there, and hovering a pin names it."),
+                "Display", GroupSection(Category.Ship), "Show Transport Labels", false);
             ShowTransportLabels.SettingChanged += (_, __) => Transports.Redraw();
 
-            TransportSweepSeconds = mod.BindMoved("Server", GroupSection(Category.Ship), "Transport Sweep Seconds", 5f,
-                "Server only. How often the server walks the world for ships and carts and tells clients where they " +
-                "are. These pins answer \"where did I leave it\", not \"where is it this second\", so a tighter interval " +
-                "buys little and costs a walk of every object in the world. A vessel actually moving does not wait on " +
-                "this -- see Transport Movement Seconds.", synced: true);
+            TransportSweepSeconds = mod.CarryOver(
+                mod.BindMoved(WasDynamic, GroupSection(Category.Ship), "Transport Sweep Seconds", 5f,
+                    "Server only. How often the server walks the world for ships and carts and tells clients where they " +
+                    "are. These pins answer \"where did I leave it\", not \"where is it this second\", so a tighter interval " +
+                    "buys little and costs a walk of every object in the world. A vessel actually moving does not wait on " +
+                    "this -- see Transport Movement Seconds.", synced: true),
+                "Sharing", GroupSection(Category.Ship), "Transport Sweep Seconds", 5f);
 
-            TransportLiveSeconds = mod.BindMoved("Server", GroupSection(Category.Ship), "Transport Movement Seconds", 0.25f,
-                "Server only. How often a vessel already found has its new position passed on -- a lookup each, so " +
-                "it costs nothing. A ship under sail slides along the map instead of jumping every few seconds, while " +
-                "moored ships send nothing, because nothing has moved. Raise it if the server is short of " +
-                "bandwidth.", synced: true);
+            TransportLiveSeconds = mod.CarryOver(
+                mod.BindMoved(WasDynamic, GroupSection(Category.Ship), "Transport Movement Seconds", 0.25f,
+                    "Server only. How often a vessel already found has its new position passed on -- a lookup each, so " +
+                    "it costs nothing. A ship under sail slides along the map instead of jumping every few seconds, while " +
+                    "moored ships send nothing, because nothing has moved. Raise it if the server is short of " +
+                    "bandwidth.", synced: true),
+                "Sharing", GroupSection(Category.Ship), "Transport Movement Seconds", 0.25f);
 
             StopWaitingAfter = mod.BindMoved("Server", "Sharing", "Stop Waiting For A Player After", 5000,
                 "Server only. How far behind a player may fall, in changes to the shared map, before the server " +
@@ -2109,6 +2121,10 @@ namespace TheGreatestMap
                        // Renamed, too long ago to be worth carrying a value across.
                        "Flash Crossed Off Markers", "Portal Markers Look Like");
             mod.Forget("Icons", "Sightings");
+            // Renamed Least Pieces To Draw before 4.17, and left behind: a released config file
+            // holds both, the live one and this. Named in [Player Developments] because the
+            // fold has moved it out of [Map Painting] by the time Sweep runs.
+            mod.Forget(Painting, "Least Pieces In One Cell");
             // Vanilla's own pin sharing through a cartography table, which is now worked out
             // rather than chosen: see TheGreatestMapMod.ServerHasThisMod. Both names, because
             // the setting was renamed and deleted in the one release, so a file can hold either.
