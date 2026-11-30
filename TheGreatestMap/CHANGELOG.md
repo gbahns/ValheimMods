@@ -6,6 +6,9 @@
   unbroken frame, which looked from inside the mod like the game freezing, so every server start
   announced a twenty-second stall that was not one. Loading time is now reported plainly instead,
   and real stalls are watched for once the game is keeping up.
+- The 42 longest setting descriptions are rewritten shorter and plainer: what the setting is,
+  then what higher and lower numbers (or on and off) do for you. The longest was 808 characters
+  and is now 243; the reasoning behind each one moved into the code.
 - Swept four more dead settings a long-running config file still held: Drake Nests, which became
   Nests, and Kind Buttons On Map.
 

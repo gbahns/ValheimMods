@@ -938,13 +938,9 @@ namespace TheGreatestMap
                 "Only players who are sharing their position can be shown, which is all the game tells your client.");
 
             LockConfiguration = mod.BindSynced("General", "Lock Configuration", true,
-                "Only server admins may change the settings marked [Synced with Server]. Those are the rules of the " +
-                "shared map rather than personal taste: who may erase a marker, how near and how often two players' maps " +
-                "merge, what the cartography table carries and how readily you touch one, and which finds are crossed " +
-                "off for everyone, so one player's config should not decide them for the rest. The settings marked " +
-                "\"Server only\" are in here as well: nothing on your machine reads them, and the mark says so. " +
-                "Everything else stays yours. Off lets any player set them for the whole server, which is the " +
-                "behavior before 1.2.0. No effect in single player or when you host the game yourself.");
+                "Only server admins may change the settings marked [Synced with Server]. Those decide how the shared map " +
+                "works for everybody, so one player should not set them for the rest. Off lets any player change them. No " +
+                "effect in single player or when you host the game yourself.");
             mod.LockConfig(LockConfiguration);
 
             ShowMessages = mod.BindLocal("General", "Show Messages", true,
@@ -955,11 +951,9 @@ namespace TheGreatestMap
                 "it with the shared map at a cartography table, or with another player's map when you both have your maps " +
                 "out standing together. Instant: every change goes to the shared map at once and out to everyone.");
             AllowErasingMarkers = mod.BindSynced("Sharing", "Allow Erasing Markers", false,
-                "Let players erase recorded markers, the ones this mod wrote for something really in the world. Off by " +
-                "default, because the world does not forget: erase the marker and the next player to walk past records it " +
-                "again, so removing one is a repair for a marker that is wrong rather than an everyday action. Hiding is " +
-                "what you want for markers you simply do not care to see. A marker somebody placed by hand is not covered: " +
-                "whoever placed it can always take it back, and this switch decides whether anyone else may.");
+                "Let players erase the markers this mod recorded. Off by default: the next player to walk past records it " +
+                "again, so erasing one is a repair for a marker that is wrong rather than an everyday action. Markers " +
+                "placed by hand are not covered; whoever placed one can always take it back.");
             ExchangeRadius = mod.BindRenamed("Sharing", "Exchange Radius", "Player Exchange Radius", 5f,
                 "Server only. Distance in meters within which two players who both have their maps out compare and " +
                 "merge their maps. Only one of the two decides -- whoever reaches out uses their own radius -- so a " +
@@ -977,29 +971,19 @@ namespace TheGreatestMap
                 "player's ground in is never gated -- so off means you receive everything and give nothing back.",
                 synced: true);
             CrossOffMinedDownTo = mod.BindLocalRange(MarkerRecording, "Cross Off Deposits Mined Down To", 25, 0, 100,
-                "Write a deposit's marker crossed off when this much or less of it is left, as a percentage of the " +
-                "pieces it is made of. The game keeps a health for every piece of a vein, so a deposit somebody has " +
-                "mined down to a stub can be told from a fresh one without standing on it -- and until this the map " +
-                "said \"copper here\" with the same confidence either way. A deposit mined to nothing is not covered, " +
-                "because the game destroys that one outright and there is nothing left to mark. 0 switches it off and " +
-                "every deposit is written the same.");
+                "Write a deposit's marker crossed off when this much or less of it is left, as a percentage of the pieces " +
+                "it is made of. Higher numbers cross off deposits you have barely touched. Lower numbers wait until one is " +
+                "nearly gone. 0 switches it off.");
 
             ShowCounts = mod.BindMoved("Display", MarkerList, "Show Counts", true,
-                "Write how many markers each heading, kind and type has after its name, and how many of those are " +
-                "being drawn where the two differ. Off leaves the names alone, which is quieter to read down and is " +
-                "worth having once you know your own map: the numbers answer \"how much is there\" rather than " +
-                "\"what is there\". The count of what you are finished with keeps its button either way, that one " +
-                "being the switch for them as well as the number.");
+                "Write how many markers each heading, kind and type has after its name, and how many are being drawn where " +
+                "the two differ. Off leaves the names alone, which reads more quietly once you know your own map.");
             ShowCounts.SettingChanged += (_, __) => KindMenu.Relayout();
 
             VanillaPinNames = mod.BindMoved("Display", Labels, "Vanilla Pin Names", VanillaPins.DefaultNames,
-                "What the marker list calls the map's own pins, as PinType=Name pairs. The game gives its five " +
-                "placeable icons no names at all -- they are five pictures, and what each one means is whatever you " +
-                "decided it means -- so they ship named after what they look like and this is where you write down " +
-                "what yours are for: Icon2=Places, Icon3=Resources. Anything you leave out keeps its shipped name. " +
-                "Icon0 is the fire, Icon1 the house, Icon2 the hammer, Icon3 the plain dot and Icon4 the portal. " +
-                "The game's landmarks are not here: they are told apart by what they stand on and named on their own " +
-                "rows under Places, with Hidden Landmarks for the switches.");
+                "What the marker list calls the game's own five pins, as PinType=Name pairs: Icon2=Places, Icon3=Resources. " +
+                "The game gives them no names, so they ship named after their pictures and this is where you say what yours " +
+                "are for. Anything you leave out keeps its shipped name.");
             VanillaPinNames.SettingChanged += (_, __) => KindMenu.Relayout();
 
             // The lists of ids that take markers back off the map, under the two switches that
@@ -1011,29 +995,20 @@ namespace TheGreatestMap
                 "map-pin button on the map screen toggles.");
             ShowAllMarkers.SettingChanged += (_, __) => ClientPins.Restyle();
             ShowManualFromOthers = mod.BindLocal(MarkerDisplay, "Show Manual Markers From Others", true,
-                "Draw the markers other players placed by hand. Off hides them on the large map and the minimap " +
-                "alike; they stay on your map and keep syncing, so this is the one to reach for when the markers are " +
-                "already there -- and it can be switched back without having to meet anybody again. Your own placed " +
-                "markers are unaffected, and so are the markers this mod recorded. Searching for something still " +
-                "finds them, as it does for everything else hidden by a switch.");
+                "Draw the markers other players placed by hand. Off hides them on the large map and the minimap alike, but " +
+                "they stay on your map and keep syncing, so you can switch them back without meeting anybody again. Your " +
+                "own placed markers are unaffected.");
             ShowManualFromOthers.SettingChanged += (_, __) => ClientPins.Restyle();
             HiddenLandmarks = mod.BindMoved("Display", MarkerDisplay, "Hidden Landmarks", "",
-                "Comma-separated kinds of the game's own landmark pins not drawn on your map: Center (the middle of " +
-                "the world), Boss (the altars), Trader (Haldor, Hildir, the Bog Witch), Hildir (the three places she " +
-                "sends you), Other (any landmark this mod cannot name). The game draws all of these as one kind of " +
-                "pin and gives no button for any of them, so these are hidden one pin at a time; the marker list's " +
-                "rows under Places are what write this.");
+                "Comma-separated kinds of the game's own landmark pins not drawn on your map: Center, Boss, Trader, Hildir " +
+                "and Other. The game draws all of these as one kind of pin and gives no button for any of them. The marker " +
+                "list's rows under Places write this for you.");
             HiddenLandmarks.SettingChanged += (_, __) => { WorldPins.ForgetHidden(); WorldPins.Apply(); };
 
             HideVanillaControls = mod.BindMoved("Display", MapScreen, "Hide Vanilla Controls", false,
-                "Take the game's own row of pin buttons off the large map, the marker list having grown to cover " +
-                "every one of them: a row for each icon, which presses the same switch that double-clicking its " +
-                "button does, a place-by-hand button on the five you can drop, and a line at the foot of the list " +
-                "for pinging out loud. Nothing else of the map's is touched -- the public-position box stays where " +
-                "it is -- and nothing is hidden while the marker button is off, since that is the way to the list. " +
-                "Off leaves the buttons where the game put them; both work, and the only reason to take them away " +
-                "is that two sets of controls for one map is one set too many. Off to begin with: it takes part of " +
-                "the game's own screen away, which is a thing to be asked for rather than arrive with an update.");
+                "Take the game's own row of pin buttons off the large map. The marker list does everything they do, so this " +
+                "leaves you one set of controls instead of two. Nothing is hidden while the marker button is off, since " +
+                "that is how you reach the list.");
             PingRow = mod.BindMoved("Display", MarkerList, "Ping Row", true,
                 "Keep the line at the foot of the marker list that arms the game's ping, which stands in for the " +
                 "ping button taken off the map by the setting above. Turn it off if you ping by middle-clicking the " +
@@ -1045,14 +1020,9 @@ namespace TheGreatestMap
             PingRow.SettingChanged += (_, __) => KindMenu.Relayout();
 
             SplitPlantsByFarming = mod.BindMoved("Display", MarkerList, "Split Plants By Farming", true,
-                "In the marker list, stand two rows in place of the five plant kinds -- Farm and Gather, instead " +
-                "of berries, mushrooms, herbs, seeds and wild crops -- each listing its types directly. What you " +
-                "can plant you only have to find once, so those markers are worth folding away and forgetting; what " +
-                "you cannot plant you have to go out and gather again every time you run low, which is what a map " +
-                "is for. The line falls between types rather than between kinds because the game puts it there: " +
-                "magecap and jotun puffs can be planted and the other four mushrooms cannot, flax and barley can " +
-                "and fiddlehead cannot. Off lists the five kinds as before. Ore is a row of its own either way, no " +
-                "vein being farmable.");
+                "In the marker list, show Farm and Gather rows in place of berries, mushrooms, herbs, seeds and plants. " +
+                "What you can plant you only have to find once; what you cannot, you go back for. Off lists the five kinds " +
+                "as before.");
             SplitPlantsByFarming.SettingChanged += (_, __) => KindMenu.Relayout();
 
             TypeRowOrder = mod.BindMoved("Display", MarkerList, "Type Order", TypeOrder.Progression,
@@ -1063,11 +1033,9 @@ namespace TheGreatestMap
             TypeRowOrder.SettingChanged += (_, __) => KindMenu.Relayout();
 
             IconSizes = mod.BindMoved("Display", MarkerDisplay, "Icon Size Tweaks", IconRegistry.DefaultSizes,
-                "Icons drawn at a percentage of normal, as Icon=percent pairs: TrophyDraugr=80. Every marker is " +
-                "drawn into a box of one size, so how big an icon looks is how much of its own frame the drawing " +
-                "fills -- the draugr trophy fills its frame to the edges where the skeleton trophy sits inside a " +
-                "margin, and two markers of the same size then look like two sizes. This is the list of the ones " +
-                "somebody has judged by eye; nothing measures it. Empty the line to draw them all as the game does.");
+                "Icons drawn at a percentage of normal, as Icon=percent pairs: TrophyDraugr=80. Some pictures fill their " +
+                "frame to the edges and others sit inside a margin, so two markers of the same size can look like two " +
+                "sizes. Empty the line to draw them all as the game does.");
             IconSizes.SettingChanged += (_, __) => ClientPins.Restyle();
 
             HiddenIcons = mod.BindMoved("Display", MarkerDisplay, "Hidden Icons", "",
@@ -1137,11 +1105,9 @@ namespace TheGreatestMap
                 "its place: the map grows about its middle, so the two corners travel in opposite directions as it is " +
                 "resized.");
             MarkerButtonAtBottom = mod.BindMoved("Display", MapScreen, "Marker Button At Map Bottom", false,
-                "Put the map-pin button in the bottom-right corner of the large map rather than the top-right, next to " +
-                "the game's own column of icon buttons, and measure the two offsets above from there. Worth having if " +
-                "you keep the game's buttons (see Hide Vanilla Controls) and would rather all the pin controls sat " +
-                "together. Moving the button down with a large negative Offset Y instead does not survive resizing the " +
-                "map, because that offset is measured from the top edge and the icons are measured from the bottom.");
+                "Put the map-pin button in the bottom-right corner of the large map rather than the top-right, and measure " +
+                "the two offsets above from there. Worth having if you keep the game's own buttons and would rather all the " +
+                "pin controls sat together.");
             PauseButtonOffsetX = mod.BindMoved("Display", MapScreen, "Pause Button Offset X", 0f,
                 "Move the whole row of map buttons sideways from the map's top-right corner, in pixels: positive " +
                 "right, negative left. The pause mark, the maximize square and the map pin move together.");
@@ -1150,12 +1116,9 @@ namespace TheGreatestMap
                 "the map's top-right corner and the biome name is moved down to sit under it, so it follows the row.");
 
             ClipMinimapMarkers = mod.BindMoved("Display", MapScreen, "Clip Minimap Markers", true,
-                "Hide any marker that falls outside the minimap's circle, whichever mod drew it. Only applies when " +
-                "something has made the minimap round, such as the Round Minimap mod: the game still decides what to " +
-                "draw by the square the minimap used to be, so markers in the corners stand on the HUD outside the " +
-                "circle with nothing under them. The game's own square minimap is left alone, corners and all. This " +
-                "only ever hides, and only ever shows again what it hid itself, so nothing another mod wanted hidden " +
-                "is disturbed.");
+                "Hide markers that fall outside the minimap's circle, whichever mod drew them. Only matters when something " +
+                "has made the minimap round, such as the Round Minimap mod, because the game still draws to the square it " +
+                "used to be. The game's own square minimap is left alone.");
 
             MarkerTooltips = mod.BindMoved("Display", Labels, "Marker Tooltips", true,
                 "Hovering a marker on the large map names it: what it is, its icon, whether it has been cleared or " +
@@ -1194,33 +1157,25 @@ namespace TheGreatestMap
             LegendPosition = mod.BindMoved("Display", MarkerList, "Legend Position", "0,0",
                 "Where the legend sits, measured from the middle of the screen. Dragging its title bar changes this.");
             CrossedOffFade = mod.BindMovedRange("Display", MarkerDisplay, "Crossed Off Fade", 70, 0, 100,
-                "How far a crossed-off marker fades, as a percentage: it washes toward gray and goes part " +
-                "transparent, so what is done stops competing with what is not. The small cross the game draws " +
-                "over it is easy to lose on a dark or busy picture, and a neighboring marker's label can cover it " +
-                "outright, which is why the marker itself changes too. 0 leaves crossed-off markers as bright as " +
-                "the rest. Applies at once.");
+                "How far a crossed-off marker fades toward gray and transparent, as a percentage, so that what is done " +
+                "stops competing with what is not. Higher numbers fade it more. 0 leaves crossed-off markers as bright as " +
+                "the rest.");
             CrossedOffFade.SettingChanged += (_, __) => ClientPins.Restyle();
 
             ShowClearedDeposits = mod.BindMoved("Display", MarkerDisplay, "Show Cleared Deposits", true,
-                "Keep drawing berry bushes, mushrooms, herbs and ore deposits after they have been used up, crossed " +
-                "off, so you can see which ground has already been worked. Off hides every one of them whatever " +
-                "Hidden Cleared Types says, that being the blanket switch for the lot; on, each type is drawn unless " +
-                "that setting names it. The record is kept either way, and this does not touch places you have " +
-                "searched, which Hidden Searched Places covers.");
+                "Keep drawing berry bushes, mushrooms, herbs and ore deposits after they have been used up, crossed off, so " +
+                "you can see which ground has already been worked. Off hides every one of them whatever Hidden Cleared " +
+                "Types says. The record is kept either way.");
             ShowClearedDeposits.SettingChanged += (_, __) => ClientPins.Restyle();
             HiddenCleared = mod.BindMoved("Display", MarkerDisplay, "Hidden Cleared Types", "",
-                "Comma-separated types of deposit and plant whose markers are not drawn once used up, as item prefab " +
-                "names or icon keys, e.g. Copper,Dandelion -- the same spelling the Catalog lines use. One type at a " +
-                "time, which is what the \"done\" button on a row in the marker list writes: crossing off your copper " +
-                "has nothing to do with whether you still want to see which raspberry bushes you have picked. Show " +
-                "Cleared Deposits above is the blanket switch, and while it is off this one has nothing left to say.");
+                "Comma-separated types of deposit and plant not drawn once used up, as item prefab names or icon keys: " +
+                "Copper,Dandelion. The done button on a marker list row writes this, one type at a time. Show Cleared " +
+                "Deposits above is the switch for all of them at once.");
             HiddenCleared.SettingChanged += (_, __) => { CrossedOff.ForgetCleared(); ClientPins.Restyle(); };
             HiddenSearched = mod.BindMoved("Display", MarkerDisplay, "Hidden Searched Places", "",
-                "Comma-separated kinds of place whose markers are not drawn once crossed off. Dungeons go by type " +
-                "(Burial Chambers, Sunken Crypts, Frost Caves, Troll Caves, Infested Mines, Bear Caves, Other Dungeons, " +
-                "named as in the Dungeons catalog with an s added); everything else by kind (Structures, Camps, Runestones, " +
-                "Traders, Boss Altars, Portals), plus Placed Markers for the ones you put down yourself. The marker button's " +
-                "list on the map edits this. The record is kept either way; used-up deposits have their own switch above.");
+                "Comma-separated kinds of place not drawn once crossed off: Structures, Camps, Runestones, Traders, Boss " +
+                "Altars, Portals and Placed Markers, plus dungeons by type. The marker button's list on the map edits this " +
+                "for you. The markers are kept either way.");
             HiddenSearched.SettingChanged += (_, __) => { CrossedOff.ForgetHidden(); ClientPins.Restyle(); };
             // "Map All Portals" was retired in 4.1.0. It asked whether to draw the portals
             // nobody had recorded, which was a real question while portals were recorded and is
@@ -1242,18 +1197,11 @@ namespace TheGreatestMap
                 "map. Two shades of the same color read as a gentle pulse; two different colors are far louder. Pull " +
                 "the alpha slider to zero for a steady color instead.");
             RevealNewMarkers = mod.BindLocal(MarkerDisplay, "Reveal New Markers Seconds", 30f,
-                "How long a marker you have just recorded is drawn on both maps even though its kind or its icon is " +
-                "hidden, so writing something down always shows you what you wrote. 0 turns it off. It does not " +
-                "override the map-pin button's master switch or a marker you hid by hand, and it cannot show kinds " +
-                "drawn on a vanilla icon (structures, portals, camps, boss altars) while vanilla's own icon button " +
-                "has that icon switched off.");
+                "How long a marker you have just recorded is drawn even though its kind or its icon is hidden, so writing " +
+                "something down always shows you what you wrote. Higher numbers keep it on screen longer. 0 turns it off.");
             RevealCrossedOff = mod.BindMoved("Display", MarkerDisplay, "Reveal Crossed Off Seconds", 5f,
-                "How long a marker you have just crossed off by clicking it stays on the map. Without this it can " +
-                "go in the same frame -- hidden, if you hide that kind of crossed-off marker, or thinned away, " +
-                "since a crossed-off marker loses its place to any neighbor that is not one -- taking with it the " +
-                "thing that undoes it, which is another click on the same marker. Short on purpose: it is an undo " +
-                "window rather than something to read. 0 turns it off and a cross-off goes at once, as it did " +
-                "before 4.15.0.");
+                "How long a marker you have just crossed off stays on the map. Higher numbers give you longer to click it " +
+                "again and undo. 0 turns it off and a crossed-off marker goes at once.");
             PulseCrossedOff = mod.BindMoved("Display", MarkerDisplay, "Pulse Crossed Off Markers", true,
                 "Swell and settle a marker through the seconds above, where it would otherwise have left the map, " +
                 "so it reads as one on its way out rather than one you have chosen to keep. Worth having on: held " +
@@ -1266,41 +1214,24 @@ namespace TheGreatestMap
             // cell is that it needs no per-kind tuning: the cell follows the zoom and the counts
             // follow the ground. The mod has 121 settings already.
             ThinMarkers = mod.BindMoved("Display", MarkerDisplay, "Thin Overlapping Markers", true,
-                "Zoomed out, markers wearing the same picture pile on top of each other -- the same berry bush forty " +
-                "times over one meadow -- and drawing them all is what makes the full map slow. With this on, one " +
-                "marker of each picture is drawn per patch of ground, so you still see that there are blueberries " +
-                "and raspberries and tin here, without forty of each. Zoom in and the rest come back. Markers near " +
-                "you are never thinned.");
+                "Draw one marker of each picture per patch of ground as you zoom out, instead of the same berry bush forty " +
+                "times over one meadow. You still see that there are blueberries and tin here, and the rest come back as " +
+                "you zoom in. Markers near you are never thinned.");
             ThinSpacing = mod.BindMoved("Display", MarkerDisplay, "Marker Spacing On Screen", 1f,
-                "How close two markers of the same kind have to be before one of them is held back, measured in " +
-                "that kind's own marker widths on screen. 1 means their pictures are touching, which is what being " +
-                "in the way means; below 1 they have to overlap outright, and above 1 they are thinned while a gap " +
-                "still shows -- 2 holds one back with a clear marker's width between them. The patch is rounded down to " +
-                "a power of two in meters, so what you ask for is an upper bound and a little less is what you get: " +
-                "that draws more markers rather than fewer, and it is what keeps a thinned marker from reappearing " +
-                "as you zoom out. Every marker drawn costs frames on a crowded map, so this is the dial between a " +
-                "readable map and a fast one. Only matters with Thin Overlapping Markers on.");
+                "How close two markers of the same kind can come before one is held back, measured in marker widths on " +
+                "screen. Higher numbers leave more space and draw fewer markers, which is faster. Lower numbers draw more. " +
+                "Only applies with Thin Overlapping Markers on.");
             MostMarkersDrawn = mod.BindMoved("Display", MarkerDisplay, "Most Markers Drawn", 800,
-                "A limit on how many markers are drawn at once, whatever the spacing allows. Each patch of ground " +
-                "keeps one marker of every picture, which is the point of it, so enough different things standing " +
-                "together can still add up; this is the backstop. Markers are given up from whichever kind has the " +
-                "most of them drawn. 0 turns the limit off. The patch doubles to come under this, and a doubling " +
-                "is four times the ground, so what gets drawn " +
-                "lands somewhere under the limit rather than on it -- and the patch widens as soon as the limit is " +
-                "passed but narrows again only once there is clear room, so a count wandering about the limit does " +
-                "not take the whole map with it each time. Raise this if the map is quieter than you want: the cost " +
-                "of a marker is in the hundreds nothing and in the thousands real.");
+                "Maximum number of markers to draw at once. Higher numbers allow you to see more markers as you zoom out. " +
+                "Lower numbers help avoid performance problems when more markers are in view than your system can handle " +
+                "efficiently.");
             ThinMarkers.SettingChanged += (_, __) => ClientPins.Restyle();
             ThinSpacing.SettingChanged += (_, __) => ClientPins.Restyle();
             MostMarkersDrawn.SettingChanged += (_, __) => ClientPins.Restyle();
             ShowHiddenWithin = mod.BindMoved("Display", MarkerDisplay, "Show Hidden Markers Within", 50f,
-                "Markers this close to you are drawn even when their kind or their icon is switched off, so the map " +
-                "near you always tells the truth: nothing there means nothing recorded there, rather than something " +
-                "recorded and not shown. It is what makes switching off the common plants bearable -- you can hide " +
-                "every raspberry on the map and still see the one you are standing next to. 0 turns it off. Same " +
-                "limits as the reveal above: not against the master switch, not against a marker you hid by hand, " +
-                "not over a crossed-off kind you have put away, and not for kinds drawn on one of vanilla's own " +
-                "icons while vanilla has that icon switched off.");
+                "Markers this close to you are drawn even when their kind or their icon is switched off, so the map near " +
+                "you always tells the truth. Higher numbers show more of what you have hidden. 0 turns it off and hidden " +
+                "markers stay hidden everywhere.");
             RequireMapOutToEdit = mod.BindSynced("Sharing", "Require Map Out To Edit", false,
                 "You must have the pocket map out to place a marker, erase one (yours, someone else's or a recorded one) " +
                 "or cross one off on the map screen. Pings are always allowed. Off by default: the map screen edits like vanilla.");
@@ -1337,15 +1268,9 @@ namespace TheGreatestMap
                 "While the pocket map is out, automatically record things you have found. Nothing is ever recorded " +
                 "that you did not look at or interact with yourself.");
             RecordManualFromOthers = mod.BindLocal(MarkerRecording, "Record Manual Markers From Others", true,
-                "Copy markers other players placed by hand onto your map, when you merge at a cartography table or " +
-                "compare maps standing together. A Record switch of the same sort as the ones below, because taking a " +
-                "marker off somebody else's map is the same act as writing one down on seeing the thing itself. " +
-                "Off turns them away as they arrive: nothing is erased, the other map keeps every one of them, and " +
-                "turning this back on takes them in at the next merge. Your own placed markers are never affected, " +
-                "nor is anything this mod recorded for something really in the world. A marker you do not copy is one " +
-                "you cannot pass on to a third player, which is the honest cost of not having it. To hide the ones " +
-                "already on your map, use \"Show Manual Markers From Others\" instead -- this one only ever decides " +
-                "what arrives next.");
+                "Copy markers other players placed by hand onto your map when your maps merge. Off turns away new ones and " +
+                "keeps the ones you already have, so turning it back on takes them in at the next merge. To hide markers " +
+                "already on your map, use Show Manual Markers From Others instead.");
             RecordRadius = mod.BindLocal(MarkerRecording, "Record Range", 0f,
                 "0 (default): taking the map out writes down everything you have found recently, wherever you are now. " +
                 "Otherwise only finds within this many meters of you are written down.");
@@ -1504,11 +1429,9 @@ namespace TheGreatestMap
                 "menu to see every group and switch any of them. Anything not named here is recorded or not " +
                 "according to what this version ships, so leaving it empty is the ordinary state.");
             ShowNotRecording = mod.BindMoved("Display", MarkerList, "Show What You Are Not Recording", false,
-                "Add a row to the marker list for each group of things this mod knows about and is not writing " +
-                "markers for, so you can see what they are and ask for any of them. There is no other honest way " +
-                "to offer the choice: a group nobody is recording has no markers, so nothing in a list built from " +
-                "the map could ever mention it, and a config file full of prefab names is not a question anyone " +
-                "can answer. Also in the marker list's gear menu, which is where it is meant to be used.");
+                "Add a row to the marker list for each group this mod knows about and is not recording, so you can see what " +
+                "they are and switch any of them on. Without it they are invisible, a group with no markers having nothing " +
+                "to list. Also in the marker list's gear menu.");
             ShowNotRecording.SettingChanged += (_, __) => KindMenu.Relayout();
 
             RecordingExceptions.SettingChanged += (_, __) =>
@@ -1535,15 +1458,9 @@ namespace TheGreatestMap
             // entry, icon and all, so it has to see the icon the correction leaves behind.
             FixShippedEntriesOnce();
             FoldDuplicates = mod.BindSynced(MarkerRecording, "Fold Markers Standing On One Another", true,
-                "After markers arrive from somebody else, fold any that stand on one another into one. Recording " +
-                "already refuses to write a marker where one of the same icon is in the way, but it can only check " +
-                "this map -- another player who found the same cave first wrote theirs just as honestly, and a merge " +
-                "keeps both, so the pair sits one on top of the other and crossing one off leaves a bright marker " +
-                "wearing a red cross. What the folded ones knew is kept: crossed off if any of them was, and a name " +
-                "if the survivor had none. Two markers that carry different names are left alone, since two names " +
-                "side by side are two things somebody meant to tell apart. Every map folds a pair the same way " +
-                "round, so they agree rather than " +
-                "erasing each other's. The console command tgm_dedupe does the same on demand, and lists first.");
+                "Fold markers that arrive standing on one another into one, which happens when two players recorded the " +
+                "same thing. The survivor keeps the name and the crossed-off mark. Markers carrying different names are " +
+                "left alone. The console command tgm_dedupe does the same on demand.");
 
             ApplyLabelRulesOnSync = mod.BindSynced(MarkerRecording, "Apply Label Rules To Existing Markers", true,
                 "After each sync, apply the label rules above to recorded markers that already exist: within each kind, the " +
@@ -1551,34 +1468,25 @@ namespace TheGreatestMap
                 "ever removed, never added back. The console command tgm_relabel does the same on demand.");
             RepairDungeonIcons = mod.BindSynced(MarkerRecording, "Repair Dungeon Icons", true,
                 "Correct dungeon markers wearing the swamp crypt key because their cave was not in the catalog when they " +
-                "were written, such as bear caves. Only markers with that icon whose name says otherwise are touched, so a " +
-                "real sunken crypt keeps it. Runs when your map loads and after each merge, which also catches markers " +
-                "arriving from players still on an older version. The console command tgm_reicon does the same on demand.");
+                "were written, such as bear caves. A real sunken crypt keeps it. Runs when your map loads and after each " +
+                "merge; the console command tgm_reicon does the same on demand.");
             ForgetTilledCrops = mod.BindSynced(MarkerRecording, "Forget Crops On Tilled Ground", true,
-                "Server only. Erase markers for plants growing on ground somebody tilled, as you come across them. " +
-                "Maps written before this mod knew the difference carry a marker for every crop in a farm -- dozens " +
-                "on one field -- and they are not discoveries. Whether ground is tilled can only be read where " +
-                "terrain is loaded, so there is no world sweep: a farm clears itself the next time anyone walks " +
-                "across it. Your own \"Record Plants In Your Base\" still holds it off your client.");
+                "Server only. Erase markers for plants growing on ground somebody tilled, as players come across them. Maps " +
+                "written before this mod knew the difference carry a marker for every crop in a farm. A farm clears itself " +
+                "the next time anyone walks across it.");
 
             RecordInBase = mod.BindLocal(MarkerRecording, "Record Plants In Your Base", false,
-                "Write down berries, mushrooms, herbs, seeds and plants growing on ground you have tilled, or standing " +
-                "inside one of your own bases. Off by " +
-                "default: the carrots and turnips in your own garden are not a discovery, and a farm fills the map " +
-                "with markers for crops you planted and already know about. A base is the game's own idea of one, the " +
-                "ground a workbench or fire keeps monsters out of, so it covers the yard as well as the house. Ore " +
-                "deposits are not covered: one standing in your yard is still worth knowing about.");
+                "Write down berries, mushrooms, herbs, seeds and plants growing on ground you have tilled or standing " +
+                "inside one of your bases. Off by default: your own garden is not a discovery, and a farm fills the map " +
+                "with markers for crops you planted. Ore deposits are always recorded.");
 
             CrossOffStructuresOnChest = mod.BindSynced(MarkerRecording, "Cross Off Structures When Searched", true,
-                "Opening a chest inside a structure or an enemy base crosses its marker off for everyone. If it has no " +
-                "marker yet, the place is remembered as searched and its marker starts crossed off when it is recorded. " +
-                "The key says structures because that is all it covered when it was written; the dvergr excavations and " +
-                "the charred fortresses it has always applied to are enemy bases now, and the fuling villages joined them.");
+                "Opening a chest inside a structure or an enemy base crosses its marker off for everyone. A place with no " +
+                "marker yet is remembered as searched, and its marker starts crossed off when it is recorded.");
             CrossOffMinedCopper = mod.BindSynced(MarkerRecording, "Cross Off Mined Copper", false,
-                "Cross a copper deposit's marker off for everyone once it has been mined to nothing. Off by default, because " +
-                "a copper deposit runs on underground and a player cannot always tell whether they have got all of it, so " +
-                "crossing it off for them would tell them something they could not know. Tin and plants are always crossed " +
-                "off, since there is no doubt when those are done. You can still cross one off by hand.");
+                "Cross a copper deposit's marker off for everyone once it has been mined to nothing. Off by default, " +
+                "because copper runs on underground and you cannot always tell whether you got it all. Tin and plants are " +
+                "always crossed off, and you can still cross one off by hand.");
             CrossOffMinedSilver = mod.BindSynced(MarkerRecording, "Cross Off Mined Silver", false,
                 "Cross a silver vein's marker off for everyone once it has been mined to nothing. Off by default for the " +
                 "same reason as copper: part of a vein can be out of sight, and the map should not know more than the " +
@@ -1602,27 +1510,18 @@ namespace TheGreatestMap
                 "that corner. Pinning does not write it, so a value typed in here is not overwritten.");
 
             AdoptNameHints = mod.BindLocal(MarkerRecording, "Adopt Name Hints", "",
-                "What your own shorthand on a hand-placed marker means, for tgm_adopt, as " +
-                "name=answer pairs: \"T=TrollCave, S=Greydwarf_camp, BARNACLE=none, PLAINS=none\". The answer is " +
-                "part of a prefab name or of the name this mod would give the thing, and the marker is only " +
-                "converted if something matching it is within reach; \"none\" means never convert that marker at " +
-                "all, which is the answer for a note about a biome or a two-star boar. A leading star level is " +
-                "ignored, so T covers 1*T and 2*T. Without a hint, a marker you named is converted only if the " +
-                "answer agrees with the name, so nothing you wrote is lost quietly -- the listing names every " +
-                "marker it left alone and what the world offered for it, which is how you know what to put here.");
+                "What your shorthand on a hand-placed marker means, for tgm_adopt, as name=answer pairs: T=TrollCave, " +
+                "S=Greydwarf_camp, BOAR=none. The answer is part of a prefab name, and none means never convert that " +
+                "marker. tgm_adopt lists what it decided before you apply it.");
             AdoptPinMeanings = mod.BindLocal(MarkerRecording, "Adopt Pin Meanings", "",
-                "Which of the game's five placeable pins mean what, for tgm_adopt, as type=meaning pairs: " +
-                "\"Icon3=place, Icon0=fire, Icon1=resource\". The meanings are place, resource, fire and unknown. " +
-                "Left empty it reads the name of the picture the game draws for each pin -- a hammer is a place, a " +
-                "dot is a resource -- and the listing prints what it decided for each of your pins, so a wrong " +
-                "guess is something you can see rather than something that happens to your map.");
+                "Which of the game's five pins mean what, for tgm_adopt, as type=meaning pairs: Icon3=place, Icon0=fire. " +
+                "The meanings are place, resource, fire and unknown. Left empty it reads the picture the game draws, and " +
+                "tgm_adopt prints what it decided before you apply it.");
 
             PlayerArrowSize = mod.BindMovedRange("Display", MarkerDisplay, "Player Arrow Size", 100, 50, 400,
-                "Size of your own arrow on the large map, as a percentage of the normal size. Pan and zoom around a " +
-                "few hundred markers and a small arrow is easy to lose; this is the one thing on the map that had no " +
-                "size of its own, because the game draws it as part of the map rather than as a marker. It does not " +
-                "apply while you have a ship's helm: there is next to nothing on the water to lose an arrow among, so " +
-                "the size buys nothing there and costs the precision you want while steering.");
+                "Size of your own arrow on the large map, as a percentage of the normal size. Higher numbers make it easier " +
+                "to find among a few hundred markers. It does not apply while you have a ship's helm, where a bigger arrow " +
+                "costs the precision you want for steering.");
             PlayerArrowSize.SettingChanged += (_, __) => { if (PlayerArrowSize.Value == 100) PlayerArrow.Reset(); };
 
             PlayerMarkerSize = mod.BindMovedRange("Display", MarkerDisplay, "Player Marker Size", 100, 50, 400,
@@ -1637,18 +1536,14 @@ namespace TheGreatestMap
 
             ShowMarkerLabels = mod.BindMoved("Display", Labels, "Show Marker Labels", true,
                 "Write marker names on the large map. Off draws the icons alone, which is worth having on a map with " +
-                "thousands of them: the label rules already thin a cluster down to one name, and past a certain " +
-                "density even that is a wall of words over the terrain. The names are not lost -- hovering a marker " +
-                "still names it, the marker list still finds it by name, and switching this back on writes them all " +
-                "again. There is a row in the marker list that does the same thing without leaving the map.");
+                "thousands of markers. The names are not lost: hovering a marker still names it and the marker list still " +
+                "finds it. There is a row in the marker list that does the same thing.");
             ShowMarkerLabels.SettingChanged += (_, __) => ClientPins.RedrawLabels();
 
             ShowBossLabels = mod.BindMoved("Display", Labels, "Show Boss Labels", true,
-                "Write the names of the boss altars on the large map -- the ones the game writes itself when you find " +
-                "a summoning stone. Kept apart from the marker labels for the same reason the portal names are: there " +
-                "are five of them on a whole world, each one is worth reading, and they have nothing in common with " +
-                "the thousands of names a recorded map carries. Turning the marker labels off used to take these with " +
-                "them, which is a lot to lose for a change made about berry bushes.");
+                "Write the names of the boss altars on the large map, the ones the game writes itself when you find a " +
+                "summoning stone. Kept apart from the marker labels because there are only five on a world and each one is " +
+                "worth reading. Turning the marker labels off no longer takes these too.");
             ShowBossLabels.SettingChanged += (_, __) => ClientPins.RedrawLabels();
 
 
@@ -1701,12 +1596,9 @@ namespace TheGreatestMap
             // the world and whether every client samples the ground it walks over. The colors and
             // how boldly it is drawn are nobody's business but the player looking at the map.
             PaintEnabled = mod.BindRenamed(Painting, "Player Structures Enabled", "Server Shares Player Developments", false,
-                "Server only. The master switch, off by default. On, the server works out where players have " +
-                "built, paved, hoed and farmed across the whole world and sends it to everybody, to be colored " +
-                "into their maps. Off, none of it runs and any map already painted goes back to the way the game " +
-                "drew it. Players each need Show Player Developments as well, which is also off by default, so " +
-                "turning this on does not redraw anybody's map until they ask for it. The settings below only " +
-                "matter once this is on.", true);
+                "Server only. Work out where players have built, paved, hoed and farmed across the world and send it to " +
+                "everybody. Off by default, and off means none of it runs. Players each need Show Player Developments as " +
+                "well before anything is drawn on their map.", true);
             ShowMapPaint = mod.BindRenamed(Painting, "Show Map Painting", "Show Player Developments", false,
                 "Off by default. Color what the server shares into your own map -- large map, " +
                 "minimap and the parchment alike, with fog and zoom handled for free. Off leaves the map exactly " +
@@ -1733,25 +1625,17 @@ namespace TheGreatestMap
                 "them. This is the ground the cultivator turned over, not the crops standing in it -- the mod does " +
                 "not mark planted crops at all.");
             PaintSharpMinimap = mod.BindLocal(Painting, "Sharp Minimap", true,
-                "Draw the painting on the minimap at the resolution of what you are looking at, the way the " +
-                "large map does, instead of at the map's own twelve meters to a pixel. The minimap shows a " +
-                "small enough patch of world that twelve meters a pixel is a blur, so this is most of the " +
-                "difference between a path and a smear. It is drawn to a window wider than the minimap shows " +
-                "and panned across, so walking does not redraw it. Turn it off if you would rather spend " +
-                "nothing at all on the minimap.");
+                "Draw player developments on the minimap at the resolution you are looking at, the way the large map does, " +
+                "instead of the map's own twelve meters to a pixel. On, a path looks like a path rather than a smear. Off " +
+                "spends nothing at all on the minimap.");
             PaintOutlines = mod.BindLocal(Painting, "Draw Outlines", true,
                 "Draw a hard line around the edge of each building, road and field instead of leaving it as a " +
                 "block of color. Straightens the steps the grid leaves behind, so a wall looks like a wall. " +
                 "Turn it off to see the plain coloring underneath.");
             PaintGroundVariation = mod.BindLocal(Painting, "Varied Ground Shades", 0.2f,
-                "How much the shade of paths, roads and fields wanders from place to place, so that ground " +
-                "reads as ground rather than as a sticker laid over the map. The game's own map does this -- " +
-                "meadows are a dozen greens and not one -- and a single flat brown is most of what makes a " +
-                "painted yard look pasted on. The pattern is fixed to the world, so it does not crawl when you " +
-                "pan or zoom, and it is the same for everybody. 0 is one flat color, 0.35 is a gentle mottling, " +
-                "and 1 is as varied as it goes. Buildings are left alone: a hall is made of something, and " +
-                "dappling it only looks like dirt. The default is measured rather than chosen: real " +
-                "ground in the game wanders about a seventh either side of its own brightness.");
+                "How much the shade of paths, roads and fields varies from place to place, so that ground looks like ground " +
+                "rather than a flat sticker laid over the map. 0 is one flat color, 0.35 is a gentle mottling, and 1 is as " +
+                "varied as it goes. Buildings are always drawn flat.");
             PaintDetailMeters = mod.BindSynced(Painting, "Paint Detail Meters", 1f,
                 "Server only. How fine the painting is recorded, in meters. Smaller draws a truer shape and costs " +
                 "more to send; past the ceiling on one message the server drops farmland, then dirt paths, and says " +
@@ -1777,18 +1661,13 @@ namespace TheGreatestMap
                 "only shows if Paint Raised Ground or Paint Dug Ground says so. Raise it if mining scrapes are " +
                 "coming out as yards, lower it if a shallow terrace is.");
             PaintLeastPieces = mod.BindSynced(Painting, "Least Pieces To Draw", 6,
-                "Server only. How much building has to stand in one place before the map draws it. Everything a " +
-                "player raises is a piece, so without this the campfire lit while exploring and the lone torch on a " +
-                "hilltop came out as buildings in the middle of nowhere. A cell is drawn when this many pieces stand " +
-                "within twelve meters of it, so a hut counts and a torch does not. Counted over a distance rather " +
-                "than over cells, so Paint Detail Meters can change without retuning it. 1 draws everything.");
+                "Server only. How much building has to stand in one place before the map draws it. Higher numbers keep lone " +
+                "campfires and hilltop torches off the map. Lower numbers draw more of what players have put down. 1 draws " +
+                "everything.");
             PaintSpread = mod.BindRetuned(Painting, "Paint Spread", 1, 0,
-                "How many map pixels around each painted one are painted too. A map pixel is about ten meters, which " +
-                "is already wider than most of what is drawn on it, so each step up this multiplies what you see: 1 " +
-                "makes every painted pixel a three by three block, about thirty meters across, and a four meter road " +
-                "comes out as a thirty meter band with soft edges. 0 draws what is really there and nothing more, " +
-                "which is the default; raise it only if you are reading the map at arm's length and want small " +
-                "things to shout.");
+                "How many map pixels around each painted one are painted too. Higher numbers make roads and paths easier to " +
+                "see from far away, but draw them wider than they really are. 0 draws what is really there, which is the " +
+                "default.");
             PaintOverWater = mod.BindLocal(Painting, "Paint Over Water", true,
                 "Draw building and road that stand over water -- docks, bridges, a longhouse on stilts. The game " +
                 "decides where the sea is from the map's heights rather than its colors, so these have to be lifted " +
@@ -2048,15 +1927,9 @@ namespace TheGreatestMap
             {
                 case Category.Portal:
                     PortalLook = mod.BindMoved("Display", GroupSection(Category.Portal), "Portals Marker Style", TheGreatestMap.PortalLook.ColoredPins,
-                        "How the portal markers drawn from the server's list are drawn. ColoredPins is the plain portal pin " +
-                        "in the portal color, which is loud and says nothing about which portal it is, and is the " +
-                        "default. Icons is the game's " +
-                        "own build-menu render of that portal, which tells the wood one from the stone one and a modded one " +
-                        "from both, and is quiet on a busy map because a picture of a thing cannot also be a flat color. The " +
-                        "last two put the render and the color together: OutlinedIcons traces the color around the render's " +
-                        "own outline, which thickens it and colors it at once, and BoldOutlinedIcons traces it thicker. " +
-                        "Whichever you pick, a portal nobody can build has no render and falls back to the Portals and " +
-                        "Stone Portals icon settings.",
+                        "How portal markers are drawn. ColoredPins is a plain pin in the portal color. Icons uses the game's own " +
+                        "picture of that portal, which tells the wood one from the stone one at a glance. OutlinedIcons and " +
+                        "BoldOutlinedIcons draw the color as an outline around the picture.",
                         oldKey: "Portal Marker Style");
                     PortalPulseSeconds = mod.BindMoved("Display", GroupSection(Category.Portal), "Portals Pulse Seconds", 2f,
                         "How long one fade from the portal color to the pulse color and back takes. Lower is faster; " +
@@ -2076,12 +1949,9 @@ namespace TheGreatestMap
                     break;
                 case Category.BossAltar:
                     CustomBossMarkers = mod.BindMoved("Display", GroupSection(Category.BossAltar), "Boss Altars Custom Markers", false,
-                        "Draw this mod's own marker for a boss altar instead of the game's pin: the boss's own trophy, named " +
-                        "for him, where the game draws one picture for all of them. The game marks every altar on every map, " +
-                        "so a marker of this mod's beside one is the same stones twice -- on, ours is drawn and the game's " +
-                        "pins are hidden; off, the game's stand as they always did. One marker per altar either way, whether " +
-                        "or not this mod has ever recorded that one: these are drawn from what the game has marked rather " +
-                        "than from what has been written down.",
+                        "Draw this mod's own marker for a boss altar instead of the game's pin: the boss's trophy, named for him, " +
+                        "where the game draws one picture for all of them. On, the game's pins are hidden so you do not get the " +
+                        "same stones twice. Off leaves the game's pins as they were.",
                         oldKey: "Show Custom Boss Markers");
                     CustomBossMarkers.SettingChanged += (_, __) =>
                     {
