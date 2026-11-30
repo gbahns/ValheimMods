@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.18.0 — unreleased
+## 4.18.0 — 2026-11-29
 
 **Everyone needs this version.** Nearly every setting the server decides changed section or key name, and an older client would quietly keep its own value for each of them, so the minimum version is now 4.18.0. Update the server and every client together.
 
