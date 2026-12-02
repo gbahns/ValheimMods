@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.18.2 — 2026-12-01
+
+- Routine notices (a deposit mined out, a plant picked clean, a chest opened in a ruin, a
+  leviathan sinking) no longer print into the dev console. They still appear on screen.
+
 ## 4.18.1 — 2026-11-29
 
 - The stall warning no longer fires while a world is loading. Valheim loads a world in one

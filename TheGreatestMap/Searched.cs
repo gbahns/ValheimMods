@@ -44,7 +44,7 @@ namespace TheGreatestMap
             _keys.Add(found.Key);
             // The marker may sit anywhere in the building, so search its whole radius.
             if (ClientPins.TryCheckOff(found.Icon, found.DedupeCenter, Mathf.Max(MatchRadius, found.Radius)))
-                TheGreatestMapMod.Message("Searched: " + found.Name);
+                TheGreatestMapMod.Message("Searched: " + found.Name, console: false);
         }
     }
 }

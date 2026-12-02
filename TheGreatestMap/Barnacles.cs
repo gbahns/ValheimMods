@@ -33,7 +33,7 @@ namespace TheGreatestMap
             string what = lava ? "flametal" : "barnacle";
             TheGreatestMapMod.Message(n == 1
                 ? $"The leviathan sank; its {what} marker is crossed off."
-                : $"The leviathan sank; {n} {what} markers are crossed off.");
+                : $"The leviathan sank; {n} {what} markers are crossed off.", console: false);
         }
     }
 

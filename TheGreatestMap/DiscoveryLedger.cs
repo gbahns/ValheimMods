@@ -425,7 +425,7 @@ namespace TheGreatestMap
             if (ClientPins.MarkCleared(__state.Icon, __state.Pos, 2f))
             {
                 DiscoveryLedger.Forget(__state.Key);
-                TheGreatestMapMod.Message($"Picked the last of the {__state.Name}; marked as cleared.");
+                TheGreatestMapMod.Message($"Picked the last of the {__state.Name}; marked as cleared.", console: false);
                 return;
             }
             DiscoveryLedger.NoteUsedUp(__state, crossOff: true);
@@ -445,7 +445,7 @@ namespace TheGreatestMap
             if (crossOff && ClientPins.MarkCleared(found.Icon, found.Pos, 6f))
             {
                 DiscoveryLedger.Forget(found.Key); // its marker is already there, now crossed off
-                TheGreatestMapMod.Message($"Mined out the {found.Name}; marked as cleared.");
+                TheGreatestMapMod.Message($"Mined out the {found.Name}; marked as cleared.", console: false);
                 return;
             }
             // Not on the map yet: remembered, and written down (crossed off where that applies)
